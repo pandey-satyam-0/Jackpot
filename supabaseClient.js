@@ -69,7 +69,7 @@
               if ((key === 'SUPABASE_URL' || key === 'VITE_SUPABASE_URL' || key === 'NEXT_PUBLIC_SUPABASE_URL') && val && !val.includes('your-project')) {
                 this.url = val;
               }
-              if ((key === 'SUPABASE_ANON_KEY' || key === 'VITE_SUPABASE_ANON_KEY' || key === 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' || key === 'NEXT_PUBLIC_SUPABASE_ANON_KEY') && val && !val.includes('your-supabase')) {
+              if ((key === 'SUPABASE_PUBLISHABLE_KEY' || key === 'SUPABASE_ANON_KEY' || key === 'VITE_SUPABASE_ANON_KEY' || key === 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' || key === 'NEXT_PUBLIC_SUPABASE_ANON_KEY') && val && !val.includes('your-supabase')) {
                 this.anonKey = val;
               }
             });
