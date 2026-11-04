@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vegas Golden Jackpot Slot Machine</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Casino Lighting & Sunburst Background -->
+  <div class="casino-bg"></div>
+
+  <!-- Particle / Coin Shower Canvas -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Big Win Floating Toast Banner -->
+  <div id="win-banner" class="win-banner-toast">
+    <div class="win-banner-title" id="win-banner-title">JACKPOT!</div>
+    <div class="win-banner-subtitle" id="win-banner-sub">+5000 COINS</div>
+  </div>
+
+  <!-- Player Name / Welcome Modal -->
+  <div class="modal-backdrop" id="player-modal">
+    <div class="modal-card gold-bezel">
+      <div class="modal-crown">👑</div>
+      <h2 class="modal-title">CASINO VIP ENTRY</h2>
+      <p class="modal-subtitle">Enter your name to claim your starting credits and save your score to localStorage!</p>
+      
+      <form id="player-form" class="modal-form" onsubmit="event.preventDefault();">
+        <div class="input-wrap">
+          <label for="player-name-input">YOUR PLAYER NAME</label>
+          <input type="text" id="player-name-input" class="modal-input" placeholder="e.g. Lucky Winner" maxlength="16" autocomplete="off" required>
+        </div>
+        
+        <div class="bonus-tag">
+          🎁 WELCOME BONUS: <strong>+1,000 CREDITS</strong>
+        </div>
+
+        <button type="submit" id="btn-save-player" class="modal-submit-btn">
+          <span>CLAIM BONUS & PLAY</span>
+        </button>
+
+        <button type="button" id="btn-cancel-modal" class="modal-close-link" style="display:none;">Keep Current Player</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="game-layout">
+
+    <!-- Floor Light Spill -->
+    <div class="floor-glow"></div>
+
+    <!-- Live Realtime Win Broadcast Ticker -->
+    <div class="live-ticker-bar" id="live-ticker-bar">
+      <div class="ticker-badge"><span class="ticker-pulse"></span> LIVE CASINO</div>
+      <div class="ticker-track">
+        <span id="ticker-msg">✨ Welcome to Vegas Jackpot! Connect Supabase to enable Live Global Leaderboard & Win Tickers.</span>
+      </div>
+      <div class="ticker-cloud-status" id="cloud-status-badge" title="Click to configure Supabase Live DB">
+        <span class="status-dot" id="status-indicator"></span> 
+        <span id="cloud-status-text">Offline</span>
+      </div>
+    </div>
+
+    <!-- VIP Player Bar (Name, Career Won, Actions) -->
+    <div class="player-bar" id="player-bar">
+      <div class="player-info">
+        <span class="player-chip">🎰</span>
+        <div class="player-meta">
+          <span class="player-label">ACTIVE PLAYER</span>
+          <span class="player-name" id="player-name-display">Guest Player</span>
+        </div>
+      </div>
+
+      <div class="player-stats">
+        <div class="stat-badge">
+          <span class="stat-label">TOTAL WON</span>
+          <span class="stat-val" id="player-total-won">0</span>
+        </div>
+        <div class="stat-badge">
+          <span class="stat-label">HIGH WIN</span>
+          <span class="stat-val" id="player-high-win">0</span>
+        </div>
+      </div>
+
+      <div class="player-actions">
+        <button class="btn-sm" id="btn-switch-player" title="Change or Switch Player Name">✏️ Name</button>
+        <button class="btn-sm refill-btn" id="btn-refill" title="Claim +500 Free Credits">+500 Refill</button>
+      </div>
+    </div>
+
+    <!-- The Slot Machine Cabinet Stage -->
+    <div class="machine-stage">
+      
+      <div class="cabinet" id="slot-cabinet">
+        
+        <!-- TOP MODULE: Golden Jackpot Header -->
+        <header class="cabinet-header gold-bezel">
+          <div class="jackpot-marquee">
+            <span class="jackpot-text">JACKPOT</span>
+          </div>
+        </header>
+
+        <!-- CENTER MODULE: Reel Display Window + Payline -->
+        <main class="cabinet-body gold-bezel">
+          
+          <!-- Payline Red Arrow Pointers -->
+          <div class="payline-pointer left" title="Payline Target"></div>
+          <div class="payline-pointer right" title="Payline Target"></div>
+
+          <!-- Reel Window -->
+          <div class="reel-window" id="reel-window">
+            <div class="payline-guide"></div>
+            <div class="reel-gloss"></div>
+
+            <!-- Reel 1 -->
+            <div class="reel-track-column" data-reel-index="0" title="Reel 1">
+              <div class="reel-strip" id="reel-0"></div>
+            </div>
+
+            <!-- Reel 2 -->
+            <div class="reel-track-column" data-reel-index="1" title="Reel 2">
+              <div class="reel-strip" id="reel-1"></div>
+            </div>
+
+            <!-- Reel 3 -->
+            <div class="reel-track-column" data-reel-index="2" title="Reel 3">
+              <div class="reel-strip" id="reel-2"></div>
+            </div>
+          </div>
+
+        </main>
+
+        <!-- Mechanical Lever Mounted on the Right -->
+        <div class="slot-lever" id="slot-lever" title="Pull Lever to Spin">
+          <div class="lever-mount">
+            <div class="lever-pivot-screw"></div>
+          </div>
+          <div class="lever-arm-wrap" id="lever-arm">
+            <div class="lever-shaft"></div>
+            <div class="lever-knob"></div>
+          </div>
+        </div>
+
+        <!-- BOTTOM MODULE: Control Deck & Big SPIN Button -->
+        <footer class="cabinet-footer gold-bezel">
+          <div class="spin-button-container">
+            <button class="spin-button" id="spin-btn" type="button" aria-label="Spin the Reels">
+              <span>SPIN</span>
+            </button>
+          </div>
+        </footer>
+
+      </div>
+
+    </div>
+
+    <!-- Live Snap Output Display (incorporating user's output concept) -->
+    <output id="output-display">
+      Outcome: <span id="out-r0">Lucky 7</span> • <span id="out-r1">Lucky 7</span> • <span id="out-r2">Lucky 7</span>
+    </output>
+
+    <!-- HUD Dashboard (Credits, Bet, Last Win) -->
+    <div class="hud-panel">
+      <div class="hud-item">
+        <span class="hud-label">CREDITS</span>
+        <span class="hud-val" id="credits-val">1000</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">BET</span>
+        <span class="hud-val" id="bet-val">10</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">WIN</span>
+        <span class="hud-val" id="win-val">0</span>
+      </div>
+    </div>
+
+    <!-- Quick Controls Toolbar -->
+    <div class="controls-bar">
+      <button class="btn-pill" id="btn-bet-down" title="Decrease Bet">Bet -5</button>
+      <button class="btn-pill" id="btn-bet-up" title="Increase Bet">Bet +5</button>
+      <button class="btn-pill" id="btn-max-bet" title="Max Bet">Max Bet</button>
+      <button class="btn-pill" id="btn-auto-spin" title="Auto Spin">Auto: OFF</button>
+      <button class="btn-pill" id="btn-sound" title="Toggle Sound">Sound: ON</button>
+      <button class="btn-pill" id="btn-leaderboard" title="View Live Global Leaderboard">🏆 Leaderboard</button>
+      <button class="btn-pill" id="btn-cloud-config" title="Supabase Database Settings">☁️ Cloud DB</button>
+      <button class="btn-pill cheat-btn" id="btn-cheat-jackpot" title="Test Grand 777 Jackpot">⚡ Test 7-7-7</button>
+    </div>
+
+  </div>
+
+  <!-- Live Global Leaderboard Modal -->
+  <div class="modal-backdrop" id="leaderboard-modal">
+    <div class="modal-card gold-bezel leaderboard-card">
+      <div class="modal-crown">🏆</div>
+      <h2 class="modal-title">GLOBAL LEADERBOARD</h2>
+      <p class="modal-subtitle">Top high rollers & biggest jackpot winners worldwide (Live Supabase Realtime)</p>
+      
+      <div class="leaderboard-table-wrap">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>RANK</th>
+              <th>PLAYER</th>
+              <th>HIGHEST WIN</th>
+              <th>TOTAL EARNED</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body">
+            <tr>
+              <td colspan="4" style="text-align:center; padding: 20px; color:#6b4004;">Loading high scores...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions-row">
+        <button type="button" class="btn-sm" id="btn-refresh-leaderboard">🔄 Refresh</button>
+        <button type="button" class="btn-sm" id="btn-close-leaderboard">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase Cloud Connection Settings Modal -->
+  <div class="modal-backdrop" id="cloud-modal">
+    <div class="modal-card gold-bezel cloud-card">
+      <div class="modal-crown">☁️</div>
+      <h2 class="modal-title">SUPABASE CLOUD DB</h2>
+      <p class="modal-subtitle">Connect your Supabase project to enable live cloud persistence, global high scores, and real-time win broadcasts!</p>
+      
+      <div class="cloud-status-box" id="cloud-status-box">
+        <span class="status-indicator-lg" id="status-lg"></span>
+        <div class="status-details">
+          <strong id="status-title">Status: Disconnected</strong>
+          <span id="status-desc">Currently saving to LocalStorage (Offline Mode).</span>
+        </div>
+      </div>
+
+      <form id="cloud-form" class="modal-form" onsubmit="event.preventDefault();">
+        <div class="input-wrap">
+          <label for="supabase-url-input">SUPABASE PROJECT URL</label>
+          <input type="url" id="supabase-url-input" class="modal-input" placeholder="https://your-project.supabase.co" autocomplete="off">
+        </div>
+
+        <div class="input-wrap">
+          <label for="supabase-key-input">SUPABASE ANON / PUBLIC KEY</label>
+          <input type="text" id="supabase-key-input" class="modal-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." autocomplete="off">
+        </div>
+
+        <div class="setup-hint">
+          💡 You can enter credentials here, or edit the <code>.env</code> / <code>env.js</code> file directly! Run <code>supabase_setup.sql</code> in your Supabase SQL Editor.
+        </div>
+
+        <div class="modal-btn-row">
+          <button type="submit" id="btn-save-cloud" class="modal-submit-btn">
+            <span>SAVE & CONNECT</span>
+          </button>
+          <button type="button" id="btn-clear-cloud" class="btn-pill" style="margin-top:8px;">Disconnect (Use Offline)</button>
+        </div>
+
+        <button type="button" id="btn-close-cloud" class="modal-close-link">Close Window</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="env.js"></script>
+  <script src="supabaseClient.js"></script>
+  <script src="audio.js"></script>
+  <script src="symbols.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

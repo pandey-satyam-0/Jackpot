@@ -1,0 +1,19 @@
+{
+  "name": "golden-vegas-jackpot",
+  "version": "1.0.0",
+  "description": "Golden Vegas Jackpot Slot Machine with Live Supabase Database & Realtime Multiplayer",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "keywords": [
+    "jackpot",
+    "slot-machine",
+    "supabase",
+    "realtime",
+    "casino-game",
+    "web-audio"
+  ],
+  "author": "Antigravity Pair Programming",
+  "license": "MIT"
+}
