@@ -1,0 +1,519 @@
+/**
+ * Jackpot Casino - ArchitectUI Admin Control Suite Controller
+ * Integrates with Supabase Live Database for 4-Digit Play X Codes, Player Management & Spin Audits.
+ */
+(function() {
+  'use strict';
+
+  const AUTH_KEY = 'vegas_admin_authenticated';
+  const DEFAULT_MASTER_KEY = 'admin777';
+
+  // DOM Elements
+  const loginOverlay = document.getElementById('admin-login-overlay');
+  const loginForm = document.getElementById('admin-login-form');
+  const passcodeField = document.getElementById('admin-passcode');
+  const adminLayout = document.getElementById('admin-layout');
+  const btnLogout = document.getElementById('btn-admin-logout');
+  const btnTopLogout = document.getElementById('btn-top-logout');
+  const btnHeaderRefresh = document.getElementById('btn-header-refresh');
+
+  const adminDbStatus = document.getElementById('admin-db-status');
+  const adminStatusText = document.getElementById('admin-status-text');
+
+  // KPI Elements
+  const kpiPlayers = document.getElementById('kpi-players');
+  const kpiCodesReady = document.getElementById('kpi-codes-ready');
+  const kpiTotalCredits = document.getElementById('kpi-total-credits');
+  const kpiTotalSpins = document.getElementById('kpi-total-spins');
+
+  // Code Gen Elements
+  const codeGenForm = document.getElementById('code-gen-form');
+  const codeInputNumber = document.getElementById('code-input-number');
+  const btnGenRandomCode = document.getElementById('btn-gen-random-code');
+  const codeCredits = document.getElementById('code-credits');
+  const codeAssignUser = document.getElementById('code-assign-user');
+  const generatedAlert = document.getElementById('generated-alert');
+  const alertCodeDisplay = document.getElementById('alert-code-display');
+  const alertCreditsDisplay = document.getElementById('alert-credits-display');
+  const btnCopyGenerated = document.getElementById('btn-copy-generated');
+
+  // Tables & Refresh Buttons
+  const codesTableBody = document.getElementById('codes-table-body');
+  const playersTableBody = document.getElementById('players-table-body');
+  const spinsTableBody = document.getElementById('spins-table-body');
+
+  const btnRefreshCodes = document.getElementById('btn-refresh-codes');
+  const btnRefreshPlayers = document.getElementById('btn-refresh-players');
+  const btnRefreshSpins = document.getElementById('btn-refresh-spins');
+
+  let pollInterval = null;
+  let lastGeneratedCode = '';
+
+  // ================= 1. INITIALIZATION & AUTH =================
+  function init() {
+    checkAuth();
+    setupEventListeners();
+  }
+
+  function checkAuth() {
+    const isAuth = sessionStorage.getItem(AUTH_KEY) === 'true';
+    if (isAuth) {
+      showDashboard();
+    } else {
+      showLogin();
+    }
+  }
+
+  function showLogin() {
+    if (pollInterval) clearInterval(pollInterval);
+    loginOverlay.style.display = 'flex';
+    adminLayout.style.display = 'none';
+    if (passcodeField) {
+      passcodeField.value = '';
+      setTimeout(() => passcodeField.focus(), 100);
+    }
+  }
+
+  function showDashboard() {
+    loginOverlay.style.display = 'none';
+    adminLayout.style.display = 'block';
+
+    // Seed initial random 4-digit code in the generator box
+    randomizeCodeInput();
+
+    // Check DB status
+    updateDbStatus();
+
+    // Initial Load
+    loadAllAdminData();
+
+    // Auto-poll every 8 seconds for live dashboard updates
+    if (pollInterval) clearInterval(pollInterval);
+    pollInterval = setInterval(loadAllAdminData, 8000);
+  }
+
+  function updateDbStatus() {
+    const isConnected = window.supabaseManager && window.supabaseManager.isConnected;
+    if (isConnected) {
+      adminDbStatus.className = 'badge bg-success text-white py-2 px-3 d-flex align-items-center shadow-sm';
+      adminStatusText.textContent = 'Supabase Live DB (Connected)';
+    } else {
+      adminDbStatus.className = 'badge bg-danger text-white py-2 px-3 d-flex align-items-center shadow-sm';
+      adminStatusText.textContent = 'Database Offline (Check env.js)';
+    }
+  }
+
+  // ================= 2. DATA LOADERS & KPI COMPUTATION =================
+  async function loadAllAdminData() {
+    updateDbStatus();
+    await Promise.all([
+      loadPlayCodes(),
+      loadPlayers(),
+      loadSpins()
+    ]);
+  }
+
+  async function loadPlayCodes() {
+    if (!window.supabaseManager) return;
+    try {
+      const codes = await window.supabaseManager.adminFetchCodes();
+      renderCodesTable(codes);
+      
+      const readyCount = codes.filter(c => c.status === 'ready').length;
+      kpiCodesReady.textContent = readyCount.toLocaleString();
+    } catch (err) {
+      console.error('[Admin] Error loading codes:', err);
+    }
+  }
+
+  async function loadPlayers() {
+    if (!window.supabaseManager) return;
+    try {
+      const players = await window.supabaseManager.adminFetchPlayers();
+      renderPlayersTable(players);
+
+      kpiPlayers.textContent = players.length.toLocaleString();
+
+      const totalCirculating = players.reduce((sum, p) => sum + (Number(p.credits) || 0), 0);
+      kpiTotalCredits.textContent = totalCirculating.toLocaleString();
+
+      const totalSpins = players.reduce((sum, p) => sum + (Number(p.total_spins) || 0), 0);
+      kpiTotalSpins.textContent = totalSpins.toLocaleString();
+    } catch (err) {
+      console.error('[Admin] Error loading players:', err);
+    }
+  }
+
+  async function loadSpins() {
+    if (!window.supabaseManager) return;
+    try {
+      const spins = await window.supabaseManager.adminFetchRecentSpins(30);
+      renderSpinsTable(spins);
+    } catch (err) {
+      console.error('[Admin] Error loading spins:', err);
+    }
+  }
+
+  // ================= 3. RENDERING TABLES WITH ARCHITECTUI STYLES =================
+  function renderCodesTable(codes) {
+    if (!codes || codes.length === 0) {
+      codesTableBody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No play codes generated yet. Use the form above to generate one!</td></tr>`;
+      return;
+    }
+
+    codesTableBody.innerHTML = codes.map(c => {
+      let statusBadge = `<span class="badge bg-success">READY</span>`;
+      if (c.status === 'used') {
+        statusBadge = `<span class="badge bg-secondary">USED</span>`;
+      } else if (c.status === 'revoked') {
+        statusBadge = `<span class="badge bg-danger">REVOKED</span>`;
+      }
+
+      const assignedLabel = c.assigned_username 
+        ? `<strong class="text-primary">@${escapeHtml(c.assigned_username)}</strong>`
+        : `<span class="text-muted fst-italic">Open (Any Player)</span>`;
+
+      const usedAtLabel = c.used_at ? formatDate(c.used_at) : `<span class="text-muted">—</span>`;
+
+      let actionButtons = ``;
+      if (c.status === 'ready') {
+        actionButtons += `<button class="btn btn-outline-primary btn-sm me-1" data-action="copy-code" data-code="${escapeHtml(c.code)}" title="Copy 4-digit code to clipboard">📋 Copy</button>`;
+        actionButtons += `<button class="btn btn-outline-warning btn-sm me-1" data-action="revoke-code" data-id="${c.id}" title="Revoke this code immediately">🚫 Revoke</button>`;
+      }
+      actionButtons += `<button class="btn btn-outline-danger btn-sm" data-action="delete-code" data-id="${c.id}" title="Delete code record permanently">🗑️ Delete</button>`;
+
+      return `
+        <tr>
+          <td class="text-center">
+            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning px-2 py-1 fs-6 fw-bold" style="letter-spacing:2px; font-family:monospace;">${escapeHtml(c.code)}</span>
+          </td>
+          <td class="text-center"><strong class="text-success">${Number(c.credits_granted).toLocaleString()}</strong> Credits</td>
+          <td class="text-center">${assignedLabel}</td>
+          <td class="text-center">${statusBadge}</td>
+          <td class="text-center text-muted small">${formatDate(c.created_at)}</td>
+          <td class="text-center text-muted small">${usedAtLabel}</td>
+          <td class="text-center">${actionButtons}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderPlayersTable(players) {
+    if (!players || players.length === 0) {
+      playersTableBody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">No registered players recorded in Supabase yet.</td></tr>`;
+      return;
+    }
+
+    playersTableBody.innerHTML = players.map(p => {
+      const codeBadge = p.session_code 
+        ? `<span class="badge bg-light text-dark border border-success fw-bold" style="font-family:monospace; font-size:13px;">${escapeHtml(p.session_code)}</span>`
+        : `<span class="text-muted">—</span>`;
+
+      return `
+        <tr>
+          <td><strong class="text-dark fs-6">👤 ${escapeHtml(p.username)}</strong></td>
+          <td class="text-center"><strong class="text-success fs-5" style="font-family:monospace;">${Number(p.credits).toLocaleString()}</strong></td>
+          <td class="text-center text-warning fw-bold">${Number(p.total_won || 0).toLocaleString()}</td>
+          <td class="text-center text-danger fw-bold">${Number(p.highest_win || 0).toLocaleString()}</td>
+          <td class="text-center text-muted">${Number(p.total_spins || 0).toLocaleString()}</td>
+          <td class="text-center">${codeBadge}</td>
+          <td class="text-center"><span class="badge bg-info text-dark" title="Verified 18+ & Indian Gaming Regulatory Consent">✅ Verified (18+)</span></td>
+          <td class="text-center text-muted small">${formatDate(p.created_at)}</td>
+          <td class="text-center">
+            <button class="btn btn-success btn-sm me-1 fw-bold" data-action="refill-credits" data-username="${escapeHtml(p.username)}" data-amount="500" title="Add 500 Credits">+500</button>
+            <button class="btn btn-primary btn-sm me-1 fw-bold" data-action="refill-credits" data-username="${escapeHtml(p.username)}" data-amount="2500" title="Add 2,500 Credits">+2.5k</button>
+            <button class="btn btn-outline-secondary btn-sm" data-action="custom-refill" data-username="${escapeHtml(p.username)}" title="Set custom credits">✏️ Custom</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderSpinsTable(spins) {
+    if (!spins || spins.length === 0) {
+      spinsTableBody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No live spin history recorded yet. Spins from the game will appear here in real time.</td></tr>`;
+      return;
+    }
+
+    spinsTableBody.innerHTML = spins.map(s => {
+      let winLabel = `<span class="text-muted">0</span>`;
+      if (s.win_amount > 0) {
+        winLabel = `<strong class="${s.is_jackpot ? 'text-warning' : 'text-success'} fs-6">+${Number(s.win_amount).toLocaleString()}</strong>`;
+      }
+
+      let reelsFormatted = '—';
+      if (s.reel_symbols) {
+        try {
+          const syms = Array.isArray(s.reel_symbols) ? s.reel_symbols : JSON.parse(s.reel_symbols);
+          reelsFormatted = syms.map(getSymbolIcon).join(' • ');
+        } catch (e) {
+          reelsFormatted = String(s.reel_symbols);
+        }
+      }
+
+      const jackpotBadge = s.is_jackpot 
+        ? `<span class="badge bg-warning text-dark fw-bold">🌟 JACKPOT!</span>`
+        : `<span class="text-muted">—</span>`;
+
+      return `
+        <tr>
+          <td class="text-center text-muted small">${formatTime(s.created_at)}</td>
+          <td><strong class="text-dark">👤 ${escapeHtml(s.username)}</strong></td>
+          <td class="text-center text-muted">${Number(s.bet_amount).toLocaleString()}</td>
+          <td class="text-center">${winLabel}</td>
+          <td class="text-center fw-bold" style="font-size:14px; letter-spacing:1px;">${reelsFormatted}</td>
+          <td class="text-center">${jackpotBadge}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // Symbol icon helper for nice spin audit display
+  function getSymbolIcon(key) {
+    const map = {
+      'seven': '🔥 7',
+      'diamond': '💎 Diamond',
+      'bell': '🔔 Bell',
+      'clover': '🍀 Clover',
+      'grapes': '🍇 Grapes',
+      'orange': '🍊 Orange',
+      'lemon': '🍋 Lemon',
+      'cherry': '🍒 Cherry'
+    };
+    return map[key] || key;
+  }
+
+  // ================= 4. EVENT LISTENERS =================
+  function setupEventListeners() {
+    // 1. Login Form
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = passcodeField.value.trim();
+      if (code === DEFAULT_MASTER_KEY || code === 'admin' || code === '7777') {
+        sessionStorage.setItem(AUTH_KEY, 'true');
+        showDashboard();
+      } else {
+        alert('Invalid Admin Master Passcode! Default passcode is: admin777');
+        passcodeField.value = '';
+        passcodeField.focus();
+      }
+    });
+
+    // 2. Logout Handlers
+    if (btnLogout) {
+      btnLogout.addEventListener('click', () => {
+        sessionStorage.removeItem(AUTH_KEY);
+        showLogin();
+      });
+    }
+    if (btnTopLogout) {
+      btnTopLogout.addEventListener('click', () => {
+        sessionStorage.removeItem(AUTH_KEY);
+        showLogin();
+      });
+    }
+
+    // 3. Header Refresh
+    if (btnHeaderRefresh) {
+      btnHeaderRefresh.addEventListener('click', () => {
+        btnHeaderRefresh.textContent = '🔄 Loading...';
+        loadAllAdminData().finally(() => {
+          btnHeaderRefresh.textContent = '🔄 Refresh Data';
+        });
+      });
+    }
+
+    // 4. Randomize Code Button
+    btnGenRandomCode.addEventListener('click', () => {
+      randomizeCodeInput();
+    });
+
+    // 5. Code Generation Form Submit
+    codeGenForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const codeVal = codeInputNumber.value.trim();
+      const creditsVal = parseInt(codeCredits.value, 10) || 5000;
+      const assignedUser = codeAssignUser.value.trim() || null;
+
+      if (!/^\d{4}$/.test(codeVal)) {
+        alert('Please enter a valid 4-digit numeric code (e.g. 7842)');
+        codeInputNumber.focus();
+        return;
+      }
+
+      const submitBtn = document.getElementById('btn-create-code');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span>⏳ CREATING CODE...</span>`;
+
+      try {
+        const result = await window.supabaseManager.adminCreateCode(codeVal, assignedUser, creditsVal);
+        if (result.success) {
+          lastGeneratedCode = codeVal;
+          alertCodeDisplay.textContent = codeVal;
+          alertCreditsDisplay.textContent = `${creditsVal.toLocaleString()} Credits`;
+          generatedAlert.style.setProperty('display', 'flex', 'important');
+
+          // Reset inputs and pick a new random code for next generation
+          codeAssignUser.value = '';
+          randomizeCodeInput();
+
+          // Refresh tables
+          await loadPlayCodes();
+        } else {
+          alert(`Failed to create code: ${result.message || 'Unknown database error'}`);
+        }
+      } catch (err) {
+        alert(`Error: ${err.message}`);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span>⚡ GENERATE CODE</span>`;
+      }
+    });
+
+    // 6. Copy Generated Code
+    btnCopyGenerated.addEventListener('click', () => {
+      if (!lastGeneratedCode) return;
+      const copyText = `🎰 Vegas Jackpot Play X Code: ${lastGeneratedCode} (${alertCreditsDisplay.textContent}) - Enter in the game to play!`;
+      navigator.clipboard.writeText(copyText).then(() => {
+        const originalText = btnCopyGenerated.textContent;
+        btnCopyGenerated.textContent = '✅ Copied to Clipboard!';
+        setTimeout(() => {
+          btnCopyGenerated.textContent = originalText;
+        }, 2000);
+      }).catch(err => {
+        prompt('Copy this Play X Code manually:', lastGeneratedCode);
+      });
+    });
+
+    // 7. Manual Table Refresh Buttons
+    btnRefreshCodes.addEventListener('click', () => {
+      btnRefreshCodes.textContent = '🔄 Loading...';
+      loadPlayCodes().finally(() => {
+        btnRefreshCodes.textContent = '🔄 Refresh Codes';
+      });
+    });
+
+    btnRefreshPlayers.addEventListener('click', () => {
+      btnRefreshPlayers.textContent = '🔄 Loading...';
+      loadPlayers().finally(() => {
+        btnRefreshPlayers.textContent = '🔄 Refresh Players';
+      });
+    });
+
+    btnRefreshSpins.addEventListener('click', () => {
+      btnRefreshSpins.textContent = '🔄 Loading...';
+      loadSpins().finally(() => {
+        btnRefreshSpins.textContent = '🔄 Refresh Feed';
+      });
+    });
+
+    // 8. Table Action Delegation for Codes Table
+    codesTableBody.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+      const codeId = btn.dataset.id;
+      const codeVal = btn.dataset.code;
+
+      if (action === 'copy-code') {
+        navigator.clipboard.writeText(codeVal).then(() => {
+          btn.textContent = '✅ Done!';
+          setTimeout(() => { btn.textContent = '📋 Copy'; }, 1500);
+        });
+      } else if (action === 'revoke-code') {
+        if (confirm(`Revoke Play Code? Players will no longer be able to use it.`)) {
+          btn.disabled = true;
+          await window.supabaseManager.adminRevokeCode(codeId);
+          await loadPlayCodes();
+        }
+      } else if (action === 'delete-code') {
+        if (confirm(`Delete Play Code record permanently?`)) {
+          btn.disabled = true;
+          await window.supabaseManager.adminDeleteCode(codeId);
+          await loadPlayCodes();
+        }
+      }
+    });
+
+    // 9. Table Action Delegation for Players Table
+    playersTableBody.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+      const username = btn.dataset.username;
+
+      if (action === 'refill-credits') {
+        const amount = parseInt(btn.dataset.amount, 10) || 500;
+        btn.disabled = true;
+        await window.supabaseManager.adminAdjustCredits(username, amount);
+        await loadPlayers();
+      } else if (action === 'custom-refill') {
+        const input = prompt(`Enter credits amount to add or subtract for @${username} (e.g. 5000 or -1000):`, '1000');
+        if (input !== null) {
+          const delta = parseInt(input, 10);
+          if (!isNaN(delta)) {
+            btn.disabled = true;
+            await window.supabaseManager.adminAdjustCredits(username, delta);
+            await loadPlayers();
+          }
+        }
+      }
+    });
+  }
+
+  // ================= 5. HELPERS =================
+  function randomizeCodeInput() {
+    // Generate a 4-digit number between 1000 and 9999
+    const randCode = Math.floor(1000 + Math.random() * 9000).toString();
+    codeInputNumber.value = randCode;
+  }
+
+  function formatDate(isoStr) {
+    if (!isoStr) return '—';
+    try {
+      const d = new Date(isoStr);
+      return d.toLocaleDateString('en-IN', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    } catch (e) {
+      return isoStr;
+    }
+  }
+
+  function formatTime(isoStr) {
+    if (!isoStr) return '—';
+    try {
+      const d = new Date(isoStr);
+      return d.toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    } catch (e) {
+      return isoStr;
+    }
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  // Boot on DOM ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+})();

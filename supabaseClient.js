@@ -256,6 +256,179 @@
       }
     }
 
+    // ================= 4-DIGIT PLAY X CODE OPERATIONS =================
+    async redeemPlayCode(code, username) {
+      const formattedCode = (code || '').trim();
+      const cleanUsername = (username || '').trim();
+
+      if (!formattedCode || formattedCode.length !== 4) {
+        return { success: false, message: "Please enter a valid 4-digit code!" };
+      }
+
+      // If connected to Supabase, call PostgreSQL RPC function
+      if (this.isConnected && this.client) {
+        try {
+          const { data, error } = await this.client.rpc('redeem_play_code', {
+            p_code: formattedCode,
+            p_username: cleanUsername
+          });
+
+          if (error) throw error;
+          return data;
+        } catch (err) {
+          console.warn("[Supabase] RPC redeem error:", err.message);
+          return { success: false, message: err.message || "Failed to redeem code on cloud." };
+        }
+      }
+
+      // Fallback offline validation (demo codes)
+      const offlineCodes = {
+        '7777': 5000,
+        '1234': 1000,
+        '8888': 2500,
+        '9999': 10000
+      };
+
+      if (offlineCodes[formattedCode]) {
+        return {
+          success: true,
+          message: "Demo Play Code verified (Offline Mode)!",
+          credits: offlineCodes[formattedCode],
+          creditsGranted: offlineCodes[formattedCode],
+          username: cleanUsername
+        };
+      }
+
+      return {
+        success: false,
+        message: "Invalid 4-digit Play Code! Ask Admin or use demo code '7777'."
+      };
+    }
+
+    // ================= ADMIN PANEL OPERATIONS =================
+    async adminFetchCodes() {
+      if (!this.isConnected || !this.client) return [];
+      try {
+        const { data, error } = await this.client
+          .from('play_codes')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        return data || [];
+      } catch (err) {
+        console.warn("[Supabase Admin] Error fetching codes:", err.message);
+        return [];
+      }
+    }
+
+    async adminCreateCode(code, assignedUser, credits = 1000) {
+      if (!this.isConnected || !this.client) {
+        return { success: false, message: "Database not connected!" };
+      }
+      try {
+        const { data, error } = await this.client
+          .from('play_codes')
+          .insert([{
+            code: code.trim(),
+            assigned_username: assignedUser ? assignedUser.trim() : null,
+            credits_granted: parseInt(credits, 10) || 1000,
+            status: 'ready'
+          }])
+          .select()
+          .single();
+
+        if (error) throw error;
+        return { success: true, data };
+      } catch (err) {
+        console.warn("[Supabase Admin] Error creating code:", err.message);
+        return { success: false, message: err.message };
+      }
+    }
+
+    async adminRevokeCode(codeId) {
+      if (!this.isConnected || !this.client) return false;
+      try {
+        const { error } = await this.client
+          .from('play_codes')
+          .update({ status: 'revoked' })
+          .eq('id', codeId);
+        return !error;
+      } catch (err) {
+        console.warn("[Supabase Admin] Error revoking code:", err.message);
+        return false;
+      }
+    }
+
+    async adminDeleteCode(codeId) {
+      if (!this.isConnected || !this.client) return false;
+      try {
+        const { error } = await this.client
+          .from('play_codes')
+          .delete()
+          .eq('id', codeId);
+        return !error;
+      } catch (err) {
+        console.warn("[Supabase Admin] Error deleting code:", err.message);
+        return false;
+      }
+    }
+
+    async adminFetchPlayers() {
+      if (!this.isConnected || !this.client) return [];
+      try {
+        const { data, error } = await this.client
+          .from('players')
+          .select('*')
+          .order('updated_at', { ascending: false });
+        if (error) throw error;
+        return data || [];
+      } catch (err) {
+        console.warn("[Supabase Admin] Error fetching players:", err.message);
+        return [];
+      }
+    }
+
+    async adminAdjustCredits(username, deltaCredits) {
+      if (!this.isConnected || !this.client) return false;
+      try {
+        // Fetch current
+        const { data: p, error: fErr } = await this.client
+          .from('players')
+          .select('credits')
+          .eq('username', username)
+          .single();
+
+        if (fErr || !p) throw fErr;
+        const newCredits = Math.max(0, Number(p.credits) + Number(deltaCredits));
+
+        const { error } = await this.client
+          .from('players')
+          .update({ credits: newCredits, updated_at: new Date().toISOString() })
+          .eq('username', username);
+
+        return !error;
+      } catch (err) {
+        console.warn("[Supabase Admin] Error adjusting credits:", err.message);
+        return false;
+      }
+    }
+
+    async adminFetchRecentSpins(limit = 25) {
+      if (!this.isConnected || !this.client) return [];
+      try {
+        const { data, error } = await this.client
+          .from('spin_history')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(limit);
+        if (error) throw error;
+        return data || [];
+      } catch (err) {
+        console.warn("[Supabase Admin] Error fetching spins:", err.message);
+        return [];
+      }
+    }
+
     // ================= REALTIME SUBSCRIPTIONS =================
     initRealtimeSubscriptions() {
       if (!this.isConnected || !this.client) return;

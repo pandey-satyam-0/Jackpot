@@ -6,12 +6,14 @@
 
   // Persistent Player Profile State
   let player = {
-    name: 'Lucky Player',
-    credits: 1000,
-    bet: 10,
+    name: '',
+    credits: 0,
+    bet: 5,
     totalEarned: 0,
     spinsCount: 0,
-    highestWin: 0
+    highestWin: 0,
+    sessionCode: '',
+    termsAccepted: true
   };
 
   let isSpinning = false;
@@ -105,12 +107,14 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
-          player.name = (typeof parsed.name === 'string' && parsed.name.trim()) ? parsed.name.trim() : 'Lucky Player';
-          player.credits = typeof parsed.credits === 'number' && !isNaN(parsed.credits) ? parsed.credits : 1000;
-          player.bet = typeof parsed.bet === 'number' && parsed.bet >= 1 ? parsed.bet : 10;
+          player.name = (typeof parsed.name === 'string' && parsed.name.trim()) ? parsed.name.trim() : '';
+          player.credits = typeof parsed.credits === 'number' && !isNaN(parsed.credits) ? parsed.credits : 0;
+          player.bet = typeof parsed.bet === 'number' && parsed.bet >= 1 ? parsed.bet : 5;
           player.totalEarned = typeof parsed.totalEarned === 'number' ? parsed.totalEarned : 0;
           player.spinsCount = typeof parsed.spinsCount === 'number' ? parsed.spinsCount : 0;
           player.highestWin = typeof parsed.highestWin === 'number' ? parsed.highestWin : 0;
+          player.sessionCode = typeof parsed.sessionCode === 'string' ? parsed.sessionCode : '';
+          player.termsAccepted = parsed.termsAccepted !== false;
         }
       }
     } catch (e) {
@@ -136,6 +140,11 @@
     playerNameDisplay.textContent = player.name || 'Guest Player';
     playerTotalWon.textContent = player.totalEarned.toLocaleString();
     playerHighWin.textContent = player.highestWin.toLocaleString();
+
+    const sessionCodeEl = document.getElementById('player-session-code');
+    if (sessionCodeEl) {
+      sessionCodeEl.textContent = player.sessionCode || '----';
+    }
 
     if (player.credits < 1) {
       btnRefill.classList.add('refill-pulse');
@@ -262,16 +271,21 @@
     leaderboardBody.innerHTML = html;
   }
 
-  // ================= 4. PLAYER WELCOME & SWITCH MODAL =================
+  // ================= 4. PLAYER COMPLIANCE & 4-DIGIT PLAY X CODE GATE =================
+  let pendingPlayerName = '';
+
+  const modalStep1 = document.getElementById('modal-step-1');
+  const modalStep2 = document.getElementById('modal-step-2');
+  const step1Form = document.getElementById('step-1-form');
+  const step2Form = document.getElementById('step-2-form');
+  const termsAgreeCheck = document.getElementById('terms-agree-check');
+  const playCodeInput = document.getElementById('play-code-input');
+  const btnBackToStep1 = document.getElementById('btn-back-to-step1');
+
   function openPlayerModal(isFirstTime = false) {
     playerNameInput.value = player.name || '';
-    if (isFirstTime) {
-      btnCancelModal.style.display = 'none';
-      btnSavePlayer.querySelector('span').textContent = 'CLAIM BONUS & PLAY';
-    } else {
-      btnCancelModal.style.display = 'block';
-      btnSavePlayer.querySelector('span').textContent = 'SAVE PLAYER NAME';
-    }
+    modalStep1.style.display = 'block';
+    modalStep2.style.display = 'none';
     playerModal.classList.add('active');
     setTimeout(() => playerNameInput.focus(), 150);
   }
@@ -280,37 +294,67 @@
     playerModal.classList.remove('active');
   }
 
-  async function handleSavePlayer(e) {
+  // Step 1: Legal Name & Indian Regulatory Terms
+  function handleStep1Submit(e) {
     if (e) e.preventDefault();
     const entered = playerNameInput.value.trim();
     if (!entered) {
-      alert("Please enter a valid player name!");
+      alert("Please enter your legal name!");
+      return;
+    }
+    if (!termsAgreeCheck.checked) {
+      alert("You must confirm you are 18+ and accept the Indian Gaming Terms & Conditions to proceed.");
       return;
     }
 
-    const isBrandNew = !player.name || player.name === 'Lucky Player';
-    player.name = entered;
+    pendingPlayerName = entered;
+    window.slotAudio.playButtonClick();
 
-    if (isBrandNew && player.credits <= 0) {
-      player.credits = 1000;
+    // Transition smoothly to Step 2
+    modalStep1.style.display = 'none';
+    modalStep2.style.display = 'block';
+    playCodeInput.value = '';
+    setTimeout(() => playCodeInput.focus(), 100);
+  }
+
+  // Step 2: 4-Digit Play X Code Validation & Session Activation
+  async function handleStep2Submit(e) {
+    if (e) e.preventDefault();
+    const code = playCodeInput.value.trim();
+    if (!code || code.length !== 4) {
+      alert("Please enter a 4-digit numeric Play Code!");
+      return;
     }
 
-    // Sync with Supabase if online
-    if (window.supabaseManager && window.supabaseManager.isConnected) {
-      const remotePlayer = await window.supabaseManager.fetchOrCreatePlayer(player.name);
-      if (remotePlayer) {
-        player.credits = Number(remotePlayer.credits) || player.credits;
-        player.totalEarned = Number(remotePlayer.total_earned) || player.totalEarned;
-        player.highestWin = Number(remotePlayer.highest_win) || player.highestWin;
-      }
+    const submitBtn = document.getElementById('btn-submit-play-code');
+    const origText = submitBtn.querySelector('span').textContent;
+    submitBtn.querySelector('span').textContent = 'VALIDATING CODE...';
+
+    const res = await window.supabaseManager.redeemPlayCode(code, pendingPlayerName);
+    submitBtn.querySelector('span').textContent = origText;
+
+    if (res && res.success) {
+      player.name = pendingPlayerName;
+      player.sessionCode = code;
+      player.credits = Number(res.credits) || 1000;
+      player.termsAccepted = true;
+
+      savePlayerData();
+      updateHUD();
+      closePlayerModal();
+
+      window.slotAudio.playSmallWin();
+      spawnCoins(35);
+      showWinBanner(`SESSION ACTIVATED: ${code}`, `+${Number(res.creditsGranted || 1000).toLocaleString()} CREDITS LOADED!`);
+    } else {
+      playCodeInput.style.borderColor = '#ef4444';
+      playCodeInput.style.boxShadow = '0 0 12px rgba(239, 68, 68, 0.6)';
+      setTimeout(() => {
+        playCodeInput.style.borderColor = '#78350f';
+        playCodeInput.style.boxShadow = 'inset 0 3px 6px rgba(0,0,0,0.15)';
+      }, 1500);
+      alert(res.message || "Invalid or already used 4-digit Play Code! Ask Admin or use demo code '7777'.");
     }
-
-    savePlayerData();
-    updateHUD();
-    closePlayerModal();
-
-    window.slotAudio.playSmallWin();
-    showWinBanner(`WELCOME, ${player.name.toUpperCase()}!`, `CREDITS READY TO PLAY`);
   }
 
   function handleClaimRefill() {
@@ -552,7 +596,7 @@
   async function performSpin() {
     if (isSpinning) return;
 
-    if (!player.name) {
+    if (!player.name || !player.sessionCode) {
       openPlayerModal(true);
       return;
     }
@@ -987,9 +1031,14 @@
       }
     });
 
-    // Player Modal Form & Profile Controls
-    playerForm.addEventListener('submit', handleSavePlayer);
-    btnCancelModal.addEventListener('click', closePlayerModal);
+    // Two-Step Player Onboarding & 4-Digit Play X Code Handlers
+    step1Form.addEventListener('submit', handleStep1Submit);
+    step2Form.addEventListener('submit', handleStep2Submit);
+    btnBackToStep1.addEventListener('click', () => {
+      modalStep1.style.display = 'block';
+      modalStep2.style.display = 'none';
+      playerNameInput.focus();
+    });
     btnSwitchPlayer.addEventListener('click', () => {
       window.slotAudio.playButtonClick();
       openPlayerModal(false);
@@ -1074,10 +1123,10 @@
     // Initialize Supabase in background
     initSupabaseCloud();
 
-    if (!player.name || player.name === 'Lucky Player') {
+    if (!player.name || !player.sessionCode) {
       setTimeout(() => openPlayerModal(true), 400);
     } else {
-      showControlToast(`WELCOME, ${player.name.toUpperCase()}!`);
+      showControlToast(`WELCOME BACK, ${player.name.toUpperCase()}!`);
     }
   });
 

@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+  <title>Jackpot Casino - ArchitectUI Admin Control Suite</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no" />
+  <meta name="description" content="Jackpot Casino Admin Suite built with ArchitectUI HTML Theme and Supabase Live PostgreSQL Backend.">
+
+  <!-- ArchitectUI Theme CSS -->
+  <link rel="stylesheet" href="assets/styles/main.css">
+  
+  <style>
+    /* Custom Luxury Overrides & Login Modal */
+    .admin-login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card-architect {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+    .login-badge {
+      font-size: 46px;
+      margin-bottom: 12px;
+    }
+    .login-brand-title {
+      font-weight: 900;
+      font-size: 24px;
+      color: #0f172a;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .login-brand-title span {
+      color: #eab308;
+    }
+    .login-brand-sub {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 24px;
+    }
+    .pulse-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: pulseAnim 1.8s infinite;
+    }
+    @keyframes pulseAnim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+    .code-badge-lg {
+      font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding: 4px 10px;
+      background: #fef08a;
+      color: #854d0e;
+      border: 1px solid #facc15;
+      border-radius: 6px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. PASSCODE LOGIN GATE OVERLAY -->
+  <div class="admin-login-overlay" id="admin-login-overlay">
+    <div class="login-card-architect">
+      <div class="login-badge">👑</div>
+      <h1 class="login-brand-title">JACKPOT <span>ADMIN</span></h1>
+      <p class="login-brand-sub">ArchitectUI Control Suite • Supabase Live Database Gate</p>
+
+      <form id="admin-login-form">
+        <div class="mb-3 text-start">
+          <label for="admin-passcode" class="form-label fw-bold text-muted small">MASTER PASSCODE</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fa fa-key"></i></span>
+            <input type="password" id="admin-passcode" class="form-control form-control-lg" placeholder="Enter master passcode..." autocomplete="current-password" autofocus required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm" id="btn-login-submit">
+          ACCESS ARCHITECTUI DASHBOARD →
+        </button>
+        <p class="mt-3 mb-0 text-muted small">💡 Default Master Key: <code class="fw-bold text-primary">admin777</code></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. MAIN ARCHITECTUI ADMIN DASHBOARD CONTAINER -->
+  <div class="app-container app-theme-white body-tabs-shadow fixed-sidebar fixed-header" id="admin-layout" style="display: none;">
+    
+    <!-- Top Header Bar -->
+    <div class="app-header header-shadow">
+      
+      <!-- Brand Logo / Toggle -->
+      <div class="app-header__logo">
+        <div class="d-flex align-items-center">
+          <span style="font-size:22px; margin-right:8px;">🎰</span>
+          <span class="fw-bold" style="font-size:17px; letter-spacing:1px; color:#1e293b;">JACKPOT<span class="text-warning">ADMIN</span></span>
+        </div>
+        <div class="header__pane ms-auto">
+          <div>
+            <button type="button" class="hamburger close-sidebar-btn hamburger--elastic" data-class="closed-sidebar">
+              <span class="hamburger-box">
+                <span class="hamburger-inner"></span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <div class="app-header__mobile-menu">
+        <div>
+          <button type="button" class="hamburger hamburger--elastic mobile-toggle-nav">
+            <span class="hamburger-box">
+              <span class="hamburger-inner"></span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="app-header__menu">
+        <span>
+          <button type="button" class="btn-icon btn-icon-only btn btn-primary btn-sm mobile-toggle-header-nav">
+            <span class="btn-icon-wrapper">
+              <i class="fa fa-ellipsis-v fa-w-6"></i>
+            </span>
+          </button>
+        </span>
+      </div>
+
+      <!-- Header Content Area -->
+      <div class="app-header__content">
+        
+        <!-- Left Side: Live Supabase Status Pill -->
+        <div class="app-header-left">
+          <div class="badge bg-success text-white py-2 px-3 d-flex align-items-center shadow-sm" id="admin-db-status">
+            <span class="pulse-dot me-2"></span>
+            <span id="admin-status-text" class="fw-bold">Supabase Live DB (Connected)</span>
+          </div>
+        </div>
+
+        <!-- Right Side: Game Link, Refresh & Admin Profile -->
+        <div class="app-header-right">
+          <a href="index.html" target="_blank" class="btn btn-outline-primary btn-sm me-2 fw-bold" title="Open player slot machine window">
+            🎮 Open Game
+          </a>
+          <button type="button" class="btn btn-primary btn-sm me-3 fw-bold" id="btn-header-refresh">
+            🔄 Refresh Data
+          </button>
+
+          <!-- User Widget -->
+          <div class="header-btn-lg pe-0">
+            <div class="widget-content p-0">
+              <div class="widget-content-wrapper">
+                <div class="widget-content-left">
+                  <div class="btn-group">
+                    <img width="40" height="40" class="rounded-circle border border-warning" src="assets/images/avatars/1.jpg" alt="Admin Avatar">
+                  </div>
+                </div>
+                <div class="widget-content-left ms-2 header-user-info">
+                  <div class="widget-heading fw-bold">Master Admin</div>
+                  <div class="widget-subheading text-muted small">Casino Controller</div>
+                </div>
+                <div class="widget-content-right header-user-info ms-3">
+                  <button type="button" class="btn btn-outline-danger btn-sm" id="btn-admin-logout" title="Sign out of Admin Suite">
+                    Logout
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- App Main Layout -->
+    <div class="app-main">
+      
+      <!-- Left Sidebar Navigation -->
+      <div class="app-sidebar sidebar-shadow">
+        <div class="app-header__logo">
+          <div class="fw-bold text-dark">JACKPOT ADMIN</div>
+          <div class="header__pane ms-auto">
+            <button type="button" class="hamburger close-sidebar-btn hamburger--elastic" data-class="closed-sidebar">
+              <span class="hamburger-box"><span class="hamburger-inner"></span></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="scrollbar-sidebar">
+          <div class="app-sidebar__inner">
+            <ul class="vertical-nav-menu">
+              
+              <li class="app-sidebar__heading">MANAGEMENT</li>
+              <li>
+                <a href="#section-codes" class="mm-active">
+                  <i class="metismenu-icon pe-7s-key"></i>
+                  4-Digit Play Codes
+                </a>
+              </li>
+              <li>
+                <a href="#section-players">
+                  <i class="metismenu-icon pe-7s-users"></i>
+                  Registered Players
+                </a>
+              </li>
+              <li>
+                <a href="#section-spins">
+                  <i class="metismenu-icon pe-7s-repeat"></i>
+                  Live Spin Audit Feed
+                </a>
+              </li>
+
+              <li class="app-sidebar__heading">GAME PLATFORM</li>
+              <li>
+                <a href="index.html" target="_blank">
+                  <i class="metismenu-icon pe-7s-joy"></i>
+                  Launch Slot Game
+                </a>
+              </li>
+              <li>
+                <a href="https://uawwjrvnfbrpoqlypart.supabase.co" target="_blank">
+                  <i class="metismenu-icon pe-7s-cloud"></i>
+                  Supabase Project
+                </a>
+              </li>
+
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Outer Content Area -->
+      <div class="app-main__outer">
+        <div class="app-main__inner">
+          
+          <!-- App Page Title Header -->
+          <div class="app-page-title">
+            <div class="page-title-wrapper">
+              
+              <div class="page-title-heading">
+                <div class="page-title-icon">
+                  <i class="pe-7s-shield icon-gradient bg-mean-fruit"></i>
+                </div>
+                <div>
+                  Jackpot Casino Admin Suite
+                  <div class="page-title-subheading">
+                    Official ArchitectUI Theme Integration • Live Supabase PostgreSQL • 4-Digit Play X Codes & Player Management
+                  </div>
+                </div>
+              </div>
+
+              <div class="page-title-actions">
+                <a href="index.html" target="_blank" class="btn-shadow me-2 btn btn-success fw-bold">
+                  <i class="fa fa-play pe-1"></i> Open Game Window
+                </a>
+                <button type="button" class="btn-shadow btn btn-dark" id="btn-top-logout">
+                  <i class="fa fa-sign-out-alt pe-1"></i> Sign Out
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- KPI Metric Cards Grid (Row of 4) -->
+          <div class="row">
+            
+            <div class="col-md-6 col-xl-3">
+              <div class="card mb-3 widget-content bg-midnight-bloom">
+                <div class="widget-content-wrapper text-white">
+                  <div class="widget-content-left">
+                    <div class="widget-heading">REGISTERED PLAYERS</div>
+                    <div class="widget-subheading">Verified Indian 18+ Profiles</div>
+                  </div>
+                  <div class="widget-content-right">
+                    <div class="widget-numbers text-white"><span id="kpi-players">0</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+              <div class="card mb-3 widget-content bg-grow-early">
+                <div class="widget-content-wrapper text-white">
+                  <div class="widget-content-left">
+                    <div class="widget-heading">PLAY X CODES (READY)</div>
+                    <div class="widget-subheading">Unused 4-Digit Access Codes</div>
+                  </div>
+                  <div class="widget-content-right">
+                    <div class="widget-numbers text-white"><span id="kpi-codes-ready">0</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+              <div class="card mb-3 widget-content bg-arielle-smile">
+                <div class="widget-content-wrapper text-white">
+                  <div class="widget-content-left">
+                    <div class="widget-heading">CIRCULATING CREDITS</div>
+                    <div class="widget-subheading">Total Balance Across Players</div>
+                  </div>
+                  <div class="widget-content-right">
+                    <div class="widget-numbers text-white"><span id="kpi-total-credits">0</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+              <div class="card mb-3 widget-content bg-premium-dark">
+                <div class="widget-content-wrapper text-white">
+                  <div class="widget-content-left">
+                    <div class="widget-heading">TOTAL SPINS AUDIT</div>
+                    <div class="widget-subheading">Lifetime Spins Recorded</div>
+                  </div>
+                  <div class="widget-content-right">
+                    <div class="widget-numbers text-white"><span id="kpi-total-spins">0</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Section 1: 4-Digit Play X Code Generator & Active Codes -->
+          <div class="main-card mb-3 card" id="section-codes">
+            <div class="card-header">
+              <i class="header-icon pe-7s-key icon-gradient bg-plum-plate me-2"></i>
+              🔑 4-Digit "Play X Code" Generator & Active Codes
+              <div class="btn-actions-pane-right">
+                <button type="button" class="btn btn-outline-primary btn-sm fw-bold" id="btn-refresh-codes">
+                  🔄 Refresh Codes
+                </button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <p class="text-muted small mb-3">
+                Generate unique 4-digit codes to grant game session access and credit balances to players. Codes persist live in Supabase.
+              </p>
+
+              <!-- Generator Form -->
+              <form id="code-gen-form" class="p-3 bg-light rounded border mb-3">
+                <div class="row g-3 align-items-end">
+                  
+                  <div class="col-md-3">
+                    <label for="code-input-number" class="form-label fw-bold small text-muted">4-DIGIT CODE</label>
+                    <div class="input-group">
+                      <input type="text" id="code-input-number" class="form-control form-control-lg fw-bold text-center text-primary" maxlength="4" placeholder="7842" pattern="[0-9]{4}" required>
+                      <button type="button" class="btn btn-secondary fw-bold" id="btn-gen-random-code" title="Generate random 4-digit number">
+                        🎲 Random
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="col-md-3">
+                    <label for="code-credits" class="form-label fw-bold small text-muted">CREDITS GRANTED</label>
+                    <select id="code-credits" class="form-select form-select-lg fw-bold">
+                      <option value="1000">1,000 Credits (Standard Welcome)</option>
+                      <option value="2500">2,500 Credits (Silver Package)</option>
+                      <option value="5000" selected>5,000 Credits (Gold VIP)</option>
+                      <option value="10000">10,000 Credits (High Roller)</option>
+                      <option value="25000">25,000 Credits (Jackpot Elite)</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-3">
+                    <label for="code-assign-user" class="form-label fw-bold small text-muted">RESERVE FOR USER (OPTIONAL)</label>
+                    <input type="text" id="code-assign-user" class="form-control form-control-lg" placeholder="Leave empty for open code...">
+                  </div>
+
+                  <div class="col-md-3">
+                    <button type="submit" class="btn btn-success btn-lg w-100 fw-bold shadow-sm" id="btn-create-code">
+                      <span>⚡ GENERATE CODE</span>
+                    </button>
+                  </div>
+
+                </div>
+              </form>
+
+              <!-- Success Alert Toast -->
+              <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-center mb-3 shadow-sm" id="generated-alert" style="display: none !important;">
+                <div>
+                  <strong class="h5 mb-0 me-2">🎉 Generated Code:</strong>
+                  <span class="code-badge-lg" id="alert-code-display">7777</span>
+                  <span class="ms-2 badge bg-success fs-6" id="alert-credits-display">5,000 Credits</span>
+                </div>
+                <div>
+                  <button type="button" class="btn btn-dark btn-sm fw-bold" id="btn-copy-generated">
+                    📋 Copy Code for Player
+                  </button>
+                </div>
+              </div>
+
+              <!-- Play Codes Table -->
+              <div class="table-responsive">
+                <table class="align-middle mb-0 table table-borderless table-striped table-hover">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="text-center">4-DIGIT CODE</th>
+                      <th class="text-center">CREDITS</th>
+                      <th class="text-center">ASSIGNED USER</th>
+                      <th class="text-center">STATUS</th>
+                      <th class="text-center">CREATED</th>
+                      <th class="text-center">USED AT</th>
+                      <th class="text-center">ACTIONS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="codes-table-body">
+                    <tr><td colspan="7" class="text-center py-4 text-muted">Loading play codes from Supabase...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Section 2: Registered Players Management -->
+          <div class="main-card mb-3 card" id="section-players">
+            <div class="card-header">
+              <i class="header-icon pe-7s-users icon-gradient bg-asteroid me-2"></i>
+              👥 Registered Players Management
+              <div class="btn-actions-pane-right">
+                <button type="button" class="btn btn-outline-primary btn-sm fw-bold" id="btn-refresh-players">
+                  🔄 Refresh Players
+                </button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <p class="text-muted small mb-3">
+                Live player profiles, active session codes, credit balances, and verified Indian 18+ regulatory compliance records.
+              </p>
+
+              <div class="table-responsive">
+                <table class="align-middle mb-0 table table-borderless table-striped table-hover">
+                  <thead class="table-light">
+                    <tr>
+                      <th>USERNAME</th>
+                      <th class="text-center">CREDITS</th>
+                      <th class="text-center">TOTAL WON</th>
+                      <th class="text-center">HIGH WIN</th>
+                      <th class="text-center">SPINS</th>
+                      <th class="text-center">SESSION CODE</th>
+                      <th class="text-center">COMPLIANCE</th>
+                      <th class="text-center">REGISTERED</th>
+                      <th class="text-center">ACTIONS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="players-table-body">
+                    <tr><td colspan="9" class="text-center py-4 text-muted">Loading player profiles from Supabase...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Section 3: Realtime Spin Audit Feed -->
+          <div class="main-card mb-3 card" id="section-spins">
+            <div class="card-header">
+              <i class="header-icon pe-7s-repeat icon-gradient bg-happy-green me-2"></i>
+              📜 Live Realtime Spin Audit Feed
+              <div class="btn-actions-pane-right">
+                <button type="button" class="btn btn-outline-primary btn-sm fw-bold" id="btn-refresh-spins">
+                  🔄 Refresh Feed
+                </button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <p class="text-muted small mb-3">
+                Real-time audit log of incoming spins, bets placed, win amounts, and jackpot hits across the platform.
+              </p>
+
+              <div class="table-responsive">
+                <table class="align-middle mb-0 table table-borderless table-striped table-hover">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="text-center">TIMESTAMP</th>
+                      <th>PLAYER</th>
+                      <th class="text-center">BET</th>
+                      <th class="text-center">WIN AMOUNT</th>
+                      <th class="text-center">REELS OUTCOME</th>
+                      <th class="text-center">JACKPOT?</th>
+                    </tr>
+                  </thead>
+                  <tbody id="spins-table-body">
+                    <tr><td colspan="6" class="text-center py-4 text-muted">Loading recent spins...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        <!-- App Wrapper Footer -->
+        <div class="app-wrapper-footer">
+          <div class="app-footer">
+            <div class="app-footer__inner">
+              <div class="app-footer-left">
+                <span class="text-muted small">
+                  © 2026 Jackpot Casino • Built with <strong>ArchitectUI HTML Theme</strong> &amp; <strong>Supabase Live PostgreSQL</strong>
+                </span>
+              </div>
+              <div class="app-footer-right">
+                <span class="badge bg-light text-dark border me-2">v4.9.2 Free</span>
+                <span class="badge bg-success text-white">Live Realtime Online</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="env.js"></script>
+  <script src="supabaseClient.js"></script>
+  <script type="text/javascript" src="assets/scripts/main.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
