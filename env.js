@@ -1,11 +1,10 @@
 // Browser-ready environment configuration for Golden Vegas Jackpot
-// You can enter your Supabase details below, or in the .env file!
 window.ENV = {
-  // Your Supabase Project URL (e.g., "https://abcdefghijklmnopqrst.supabase.co")
-  SUPABASE_URL: "",
+  // Your Supabase Project URL
+  SUPABASE_URL: "https://uawwjrvnfbrpoqlypart.supabase.co",
 
-  // Your Supabase Anon / Public API Key (starts with "eyJhbGciOiJIUzI1Ni...")
-  SUPABASE_ANON_KEY: "",
+  // Your Supabase Anon / Publishable API Key
+  SUPABASE_ANON_KEY: "sb_publishable_PePRwv-LeC91PBfEEnYYfw_5RJ21MB2",
 
   // Game defaults
   INITIAL_CREDITS: 1000,

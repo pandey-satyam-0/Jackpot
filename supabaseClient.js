@@ -66,10 +66,10 @@
               const [k, ...vParts] = trimmed.split('=');
               const key = (k || '').trim();
               const val = (vParts.join('=') || '').trim();
-              if ((key === 'SUPABASE_URL' || key === 'VITE_SUPABASE_URL') && val && !val.includes('your-project')) {
+              if ((key === 'SUPABASE_URL' || key === 'VITE_SUPABASE_URL' || key === 'NEXT_PUBLIC_SUPABASE_URL') && val && !val.includes('your-project')) {
                 this.url = val;
               }
-              if ((key === 'SUPABASE_ANON_KEY' || key === 'VITE_SUPABASE_ANON_KEY') && val && !val.includes('your-supabase')) {
+              if ((key === 'SUPABASE_ANON_KEY' || key === 'VITE_SUPABASE_ANON_KEY' || key === 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY' || key === 'NEXT_PUBLIC_SUPABASE_ANON_KEY') && val && !val.includes('your-supabase')) {
                 this.anonKey = val;
               }
             });
@@ -85,6 +85,14 @@
       }
       if (!this.anonKey) {
         this.anonKey = localStorage.getItem(STORAGE_KEY_KEY) || '';
+      }
+
+      // 4. Default live Supabase credentials
+      if (!this.url || this.url.includes('your-project')) {
+        this.url = 'https://uawwjrvnfbrpoqlypart.supabase.co';
+      }
+      if (!this.anonKey || this.anonKey.includes('your-supabase')) {
+        this.anonKey = 'sb_publishable_PePRwv-LeC91PBfEEnYYfw_5RJ21MB2';
       }
     }
 
