@@ -1018,9 +1018,113 @@ output#output-display {
 }
 
 .compliance-card {
-  max-width: 490px;
+  max-width: 500px;
   max-height: 94vh;
-  padding: clamp(14px, 2vh, 22px) clamp(12px, 2vw, 18px);
+  padding: clamp(12px, 1.8vh, 20px) clamp(12px, 2vw, 18px);
+}
+
+/* Auth Navigation Tabs (Login vs Register) */
+.auth-tabs-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  background: rgba(43, 23, 4, 0.15);
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid rgba(161, 98, 7, 0.3);
+}
+
+.auth-tab-btn {
+  flex: 1;
+  padding: 8px 12px;
+  font-family: 'Arial Black', Impact, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  border: none;
+  background: transparent;
+  color: #78350f;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 800;
+}
+
+.auth-tab-btn:hover {
+  color: #3b1902;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.auth-tab-btn.active {
+  background: linear-gradient(180deg, #ffd700 0%, #d49a24 100%);
+  color: #2b1704;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+.auth-view {
+  animation: fadeInAuth 0.25s ease-out;
+}
+
+@keyframes fadeInAuth {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reg-inputs-row {
+  display: flex;
+  gap: 10px;
+  text-align: left;
+  margin-bottom: 6px;
+}
+
+.reg-inputs-row .input-wrap {
+  flex: 1;
+}
+
+@media (max-width: 480px) {
+  .reg-inputs-row {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
+.input-note {
+  display: block;
+  font-size: 9.5px;
+  color: #78350f;
+  font-weight: 600;
+  margin-top: 3px;
+  text-align: left;
+}
+
+.auth-switch-prompt {
+  margin-top: 10px;
+  font-size: 11px;
+  color: #5a3207;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.modal-link-inline {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #b91c1c;
+  font-weight: 800;
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: underline;
+  transition: color 0.15s ease;
+}
+
+.modal-link-inline:hover {
+  color: #7f1d1d;
 }
 
 /* Indian Gaming Market Terms & Conditions Box */
@@ -1028,27 +1132,27 @@ output#output-display {
   background: #fffef2;
   border: 1.5px solid #a16207;
   border-radius: 12px;
-  padding: 10px 12px;
-  margin: 6px 0 10px 0;
+  padding: 8px 12px;
+  margin: 6px 0 8px 0;
   text-align: left;
   box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
 }
 
 .terms-disclosure-box h4 {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
   color: #78350f;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   letter-spacing: 0.5px;
   border-bottom: 1px solid #f1dfb5;
-  padding-bottom: 4px;
+  padding-bottom: 3px;
 }
 
 .terms-scroll-area {
-  max-height: 115px;
+  max-height: clamp(65px, 10vh, 90px);
   overflow-y: auto;
-  font-size: 11px;
-  line-height: 1.45;
+  font-size: 10.5px;
+  line-height: 1.4;
   color: #3b1f04;
   padding-right: 6px;
 }

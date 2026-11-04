@@ -147,6 +147,14 @@
       const players = await window.supabaseManager.adminFetchPlayers();
       renderPlayersTable(players);
 
+      // Populate datalist for generator dropdown
+      const datalist = document.getElementById('registered-players-list');
+      if (datalist && Array.isArray(players)) {
+        datalist.innerHTML = players.map(p => 
+          `<option value="${escapeHtml(p.username)}">@${escapeHtml(p.username)} — Legal: ${escapeHtml(p.legal_name || p.username)}</option>`
+        ).join('');
+      }
+
       kpiPlayers.textContent = players.length.toLocaleString();
 
       const totalCirculating = players.reduce((sum, p) => sum + (Number(p.credits) || 0), 0);
@@ -232,18 +240,33 @@
         complianceTag += ` <span class="badge bg-warning text-dark ms-1">Pending Code</span>`;
       }
 
+      const initial = (p.username || 'P').charAt(0).toUpperCase();
+
       return `
         <tr>
-          <td><strong class="text-dark fs-6">👤 ${escapeHtml(p.username)}</strong></td>
+          <td>
+            <div class="d-flex align-items-center">
+              <div class="avatar-icon bg-warning text-dark rounded-circle me-2 d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width:34px; height:34px; font-size:14px; flex-shrink:0;">
+                ${initial}
+              </div>
+              <div>
+                <div class="fw-bold text-dark fs-6">@${escapeHtml(p.username)}</div>
+                <div class="text-muted small d-flex align-items-center mt-1">
+                  <span class="badge bg-light text-dark border me-1" style="font-size:9.5px; padding: 2px 5px;">KYC</span>
+                  <span>Legal: <strong class="text-dark">${escapeHtml(p.legal_name || p.username)}</strong></span>
+                </div>
+              </div>
+            </div>
+          </td>
           <td class="text-center"><strong class="text-success fs-5" style="font-family:monospace;">${Number(p.credits).toLocaleString()}</strong></td>
-          <td class="text-center text-warning fw-bold">${Number(p.total_won || 0).toLocaleString()}</td>
+          <td class="text-center text-warning fw-bold">${Number(p.total_earned || p.total_won || 0).toLocaleString()}</td>
           <td class="text-center text-danger fw-bold">${Number(p.highest_win || 0).toLocaleString()}</td>
           <td class="text-center text-muted">${Number(p.total_spins || 0).toLocaleString()}</td>
           <td class="text-center">${codeBadge}</td>
           <td class="text-center">${complianceTag}</td>
           <td class="text-center text-muted small">${formatDate(p.created_at)}</td>
-          <td class="text-center">
-            <button class="btn btn-warning btn-sm me-1 fw-bold text-dark" data-action="quick-gen-code" data-username="${escapeHtml(p.username)}" title="Generate code for this user">🔑 Code</button>
+          <td class="text-center text-nowrap">
+            <button class="btn btn-warning btn-sm me-1 fw-bold text-dark shadow-sm" data-action="quick-issue-code" data-username="${escapeHtml(p.username)}" data-legal="${escapeHtml(p.legal_name || p.username)}" title="Instantly issue 4-digit code for this user">⚡ Issue Code</button>
             <button class="btn btn-success btn-sm me-1 fw-bold" data-action="refill-credits" data-username="${escapeHtml(p.username)}" data-amount="500" title="Add 500 Credits">+500</button>
             <button class="btn btn-primary btn-sm me-1 fw-bold" data-action="refill-credits" data-username="${escapeHtml(p.username)}" data-amount="2500" title="Add 2,500 Credits">+2.5k</button>
             <button class="btn btn-outline-secondary btn-sm" data-action="custom-refill" data-username="${escapeHtml(p.username)}" title="Set custom credits">✏️ Custom</button>
@@ -471,7 +494,27 @@
       const action = btn.dataset.action;
       const username = btn.dataset.username;
 
-      if (action === 'quick-gen-code') {
+      if (action === 'quick-issue-code') {
+        const legalName = btn.dataset.legal || username;
+        const creditsInput = prompt(`⚡ Issue 4-Digit Play X Code for player:\nUsername: @${username}\nLegal Name: ${legalName}\n\nEnter Credits to grant:`, "1000");
+        if (creditsInput !== null) {
+          const creditsNum = parseInt(creditsInput, 10) || 1000;
+          btn.disabled = true;
+          const res = await window.supabaseManager.adminQuickIssueCode(username, creditsNum);
+          btn.disabled = false;
+          if (res && res.success) {
+            alert(`🎉 Play X Code [${res.code}] successfully generated for @${username} (+${res.credits.toLocaleString()} Credits)!\n\nPlayer can now enter this code on the login screen.`);
+            try {
+              if (navigator.clipboard) {
+                await navigator.clipboard.writeText(res.code);
+              }
+            } catch (clipErr) {}
+            await loadAllAdminData();
+          } else {
+            alert(`Could not issue code: ${res ? res.message : 'Unknown error'}`);
+          }
+        }
+      } else if (action === 'quick-gen-code') {
         codeAssignUser.value = username;
         randomizeCodeInput();
         const sec = document.getElementById('section-codes');

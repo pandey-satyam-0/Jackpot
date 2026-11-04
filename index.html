@@ -33,33 +33,86 @@
     <div class="win-banner-subtitle" id="win-banner-sub">+5000 COINS</div>
   </div>
 
-  <!-- Player Name / Compliance & Play X Code Modal -->
+  <!-- Player Login & Registration Modal (Separated Flows with Username & Legal Name) -->
   <div class="modal-backdrop" id="player-modal">
     <div class="modal-card gold-bezel compliance-card">
-      <div class="modal-crown">👑</div>
+      
+      <!-- Top Tab Switcher: LOGIN vs REGISTER -->
+      <div class="auth-tabs-nav">
+        <button type="button" class="auth-tab-btn active" id="tab-btn-login">
+          <span>🔑 PLAYER LOGIN</span>
+        </button>
+        <button type="button" class="auth-tab-btn" id="tab-btn-register">
+          <span>📝 NEW REGISTRATION</span>
+        </button>
+      </div>
 
-      <!-- STEP 1: Name & Indian Market Legal Terms & Conditions -->
-      <div id="modal-step-1">
-        <h2 class="modal-title">PLAYER LOGIN / REGISTRATION</h2>
-        <p class="modal-subtitle">Indian Gaming Regulatory Disclosure & Legal Authorization</p>
+      <!-- VIEW 1: SEPARATED PLAYER LOGIN SCREEN -->
+      <div id="view-auth-login" class="auth-view active">
+        <div class="modal-crown">👑</div>
+        <h2 class="modal-title">PLAYER LOGIN</h2>
+        <p class="modal-subtitle">Enter your Username &amp; 4-Digit Play X Code provided by Admin</p>
         
-        <form id="step-1-form" class="modal-form" onsubmit="event.preventDefault();">
+        <form id="auth-login-form" class="modal-form" onsubmit="event.preventDefault();">
           <div class="input-wrap">
-            <label for="player-name-input">FULL LEGAL / PLAYER NAME</label>
-            <input type="text" id="player-name-input" class="modal-input" placeholder="e.g. Vikram Sharma" maxlength="24" autocomplete="off" required>
+            <label for="login-username-input">USERNAME / PLAYER HANDLE</label>
+            <input type="text" id="login-username-input" class="modal-input" placeholder="e.g. rahul77" maxlength="32" autocomplete="username" required>
+          </div>
+
+          <div class="code-entry-wrap">
+            <label for="login-code-input">4-DIGIT PLAY X CODE</label>
+            <input type="text" id="login-code-input" class="play-code-input" maxlength="4" placeholder="••••" pattern="[0-9]{4}" autocomplete="off" required>
+          </div>
+
+          <div class="code-hint-box">
+            <span>🔑 Need a code? Ask your Admin or check the <strong>👑 Admin Panel</strong>.</span>
+            <small>Demo Codes for Testing: <strong>7777</strong> (+5,000) or <strong>1234</strong> (+1,000)</small>
+          </div>
+
+          <button type="submit" id="btn-login-submit" class="modal-submit-btn">
+            <span>VALIDATE &amp; START SESSION 🎰</span>
+          </button>
+
+          <div class="auth-switch-prompt">
+            <span>New player?</span>
+            <button type="button" class="modal-link-inline" id="link-goto-register">Create Account &amp; Regulatory Consent →</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- VIEW 2: SEPARATED NEW PLAYER REGISTRATION SCREEN -->
+      <div id="view-auth-register" class="auth-view" style="display: none;">
+        <div class="modal-crown">📜</div>
+        <h2 class="modal-title">NEW REGISTRATION</h2>
+        <p class="modal-subtitle">Indian 18+ Regulatory Compliance &amp; KYC Verification</p>
+        
+        <form id="auth-register-form" class="modal-form" onsubmit="event.preventDefault();">
+          
+          <div class="reg-inputs-row">
+            <div class="input-wrap">
+              <label for="register-legal-name-input">FULL LEGAL NAME (GOVT ID)</label>
+              <input type="text" id="register-legal-name-input" class="modal-input" placeholder="e.g. Rahul Sharma" maxlength="40" autocomplete="name" required>
+              <span class="input-note">Real name for KYC compliance &amp; admin audit</span>
+            </div>
+
+            <div class="input-wrap">
+              <label for="register-username-input">CHOOSE USERNAME (HANDLE)</label>
+              <input type="text" id="register-username-input" class="modal-input" placeholder="e.g. rahul77" maxlength="24" autocomplete="username" required>
+              <span class="input-note">Public handle for HUD, Wins &amp; Leaderboards</span>
+            </div>
           </div>
 
           <!-- Deep Indian Market Gaming Legal Terms & Conditions Box -->
           <div class="terms-disclosure-box">
-            <h4>📜 TERMS & CONDITIONS & REGULATORY COMPLIANCE DISCLOSURE (INDIA):</h4>
+            <h4>📜 TERMS &amp; CONDITIONS &amp; REGULATORY COMPLIANCE DISCLOSURE (INDIA):</h4>
             <div class="terms-scroll-area">
               <p><strong>1. Age Restriction (Strictly 18+ Only):</strong> Access to this gaming platform is strictly restricted to persons who are 18 years of age or older. By registering, you solemnly affirm that you have attained legal majority under the Indian Majority Act, 1875.</p>
               
-              <p><strong>2. Territorial Jurisdiction & State Disclaimers:</strong> In accordance with the Public Gambling Act, 1867 and state gaming enactments, this platform adheres to all applicable central and state laws. Access to real-stake or token-based games is strictly VOID and prohibited for residents of restricted Indian states, including Assam, Odisha, Telangana, Andhra Pradesh, Nagaland, and Sikkim.</p>
+              <p><strong>2. Territorial Jurisdiction &amp; State Disclaimers:</strong> In accordance with the Public Gambling Act, 1867 and state gaming enactments, this platform adheres to all applicable central and state laws. Access to real-stake or token-based games is strictly VOID and prohibited for residents of restricted Indian states, including Assam, Odisha, Telangana, Andhra Pradesh, Nagaland, and Sikkim.</p>
               
-              <p><strong>3. Financial Risk & Responsible Gaming Advisory:</strong> Warning: Participation in digital slot games involves financial risk and may lead to habit-forming tendencies. Users are advised to exercise strict fiscal discipline, play strictly within their self-determined entertainment budget, and refrain from chasing losses.</p>
+              <p><strong>3. Financial Risk &amp; Responsible Gaming Advisory:</strong> Warning: Participation in digital slot games involves financial risk and may lead to habit-forming tendencies. Users are advised to exercise strict fiscal discipline, play strictly within their self-determined entertainment budget, and refrain from chasing losses.</p>
               
-              <p><strong>4. Certified RNG & Anti-Fraud Guarantee:</strong> All reel combinations, shuffles, and jackpot occurrences are determined by cryptographically certified server-side Random Number Generation (RNG). The use of automated scripts, bot software, syndicates, multiple accounts, or exploiting network latencies constitutes fraud and will lead to instant account termination.</p>
+              <p><strong>4. Certified RNG &amp; Anti-Fraud Guarantee:</strong> All reel combinations, shuffles, and jackpot occurrences are determined by cryptographically certified server-side Random Number Generation (RNG). The use of automated scripts, bot software, syndicates, multiple accounts, or exploiting network latencies constitutes fraud and will lead to instant account termination.</p>
               
               <p><strong>5. Session Authorization via 4-Digit "Play X Code":</strong> In accordance with administrative kiosk and session control standards, every gameplay session requires valid authorization through a single-use 4-digit Play X Code generated exclusively by authorized gaming administrators.</p>
               
@@ -69,37 +122,18 @@
           
           <!-- Pre-checked agreement checkbox as requested -->
           <label class="compliance-checkbox-label">
-            <input type="checkbox" id="terms-agree-check" checked required>
+            <input type="checkbox" id="register-terms-agree" checked required>
             <span>I confirm I am 18+ years of age, residing in an eligible Indian state, and fully accept all Indian Gaming Regulations, Disclaimers, and Terms.</span>
           </label>
 
-          <button type="submit" id="btn-goto-step2" class="modal-submit-btn">
-            <span>PROCEED TO PLAY X CODE →</span>
-          </button>
-        </form>
-      </div>
-
-      <!-- STEP 2: 4-Digit Play X Code Entry Screen -->
-      <div id="modal-step-2" style="display: none;">
-        <h2 class="modal-title">ENTER 4-DIGIT PLAY X CODE</h2>
-        <p class="modal-subtitle">Enter the session code provided by the Admin to activate your credits and begin.</p>
-        
-        <form id="step-2-form" class="modal-form" onsubmit="event.preventDefault();">
-          <div class="code-entry-wrap">
-            <label for="play-code-input">4-DIGIT PLAY X CODE</label>
-            <input type="text" id="play-code-input" class="play-code-input" maxlength="4" placeholder="••••" pattern="[0-9]{4}" autocomplete="off" required>
-          </div>
-
-          <div class="code-hint-box">
-            <span>🔑 Need a code? Ask your Admin or check the <strong>👑 Admin Panel</strong>.</span>
-            <small>Demo Code for Instant Testing: <strong>7777</strong> (+5,000 Credits) or <strong>1234</strong> (+1,000 Credits)</small>
-          </div>
-
-          <button type="submit" id="btn-submit-play-code" class="modal-submit-btn">
-            <span>VALIDATE & START SESSION 🎰</span>
+          <button type="submit" id="btn-register-submit" class="modal-submit-btn">
+            <span>REGISTER ACCOUNT &amp; REQUEST CODE →</span>
           </button>
 
-          <button type="button" id="btn-back-to-step1" class="modal-close-link">← Back to Name & Terms</button>
+          <div class="auth-switch-prompt">
+            <span>Already registered?</span>
+            <button type="button" class="modal-link-inline" id="link-goto-login">← Back to Login with Auth Code</button>
+          </div>
         </form>
       </div>
 

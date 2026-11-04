@@ -394,7 +394,8 @@
 
                   <div class="col-md-3">
                     <label for="code-assign-user" class="form-label fw-bold small text-muted">RESERVE FOR USER (OPTIONAL)</label>
-                    <input type="text" id="code-assign-user" class="form-control form-control-lg" placeholder="Leave empty for open code...">
+                    <input type="text" id="code-assign-user" list="registered-players-list" class="form-control form-control-lg" placeholder="Select or type username..." autocomplete="off">
+                    <datalist id="registered-players-list"></datalist>
                   </div>
 
                   <div class="col-md-3">
@@ -464,7 +465,7 @@
                 <table class="align-middle mb-0 table table-borderless table-striped table-hover">
                   <thead class="table-light">
                     <tr>
-                      <th>USERNAME</th>
+                      <th>PLAYER IDENTITY (USERNAME &amp; LEGAL NAME)</th>
                       <th class="text-center">CREDITS</th>
                       <th class="text-center">TOTAL WON</th>
                       <th class="text-center">HIGH WIN</th>

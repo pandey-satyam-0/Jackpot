@@ -266,15 +266,20 @@
 
     // ================= DATA OPS =================
 
-    // Step 1: Immediate Player Registration when name is entered in modal
-    async registerPlayerStep1(username) {
-      if (!username) return null;
+    // Step 1 / Register: Player Registration with Username & Full Legal Name
+    async registerPlayerStep1(username, legalName = '') {
+      return await this.registerNewPlayer(username, legalName);
+    }
+
+    async registerNewPlayer(username, legalName = '') {
+      if (!username) return { success: false, message: "Username is required!" };
       const cleanUsername = username.trim();
+      const cleanLegalName = (legalName || cleanUsername).trim();
       if (!this.isConnected) await this.init();
 
       try {
         if (this.client) {
-          // Check if player exists
+          // Check if username is already registered
           const { data: existing } = await this.client
             .from('players')
             .select('*')
@@ -285,6 +290,7 @@
             const { data: updated } = await this.client
               .from('players')
               .update({
+                legal_name: cleanLegalName || existing.legal_name || cleanUsername,
                 terms_accepted: true,
                 terms_accepted_at: new Date().toISOString(),
                 session_status: existing.session_code ? existing.session_status : 'waiting_for_code',
@@ -293,14 +299,15 @@
               .eq('id', existing.id)
               .select()
               .single();
-            return updated || existing;
+            return { success: true, player: updated || existing, isExisting: true };
           }
 
-          // Insert new player with status waiting_for_code
+          // Insert new player with both username and legal_name
           const { data: newP, error } = await this.client
             .from('players')
             .insert([{
               username: cleanUsername,
+              legal_name: cleanLegalName,
               credits: 0,
               total_earned: 0,
               highest_win: 0,
@@ -312,17 +319,18 @@
             .select()
             .single();
 
-          if (!error && newP) return newP;
+          if (!error && newP) return { success: true, player: newP, isExisting: false };
         }
 
         // Direct REST fallback
         const existing = await this.restGet(`players?username=ilike.${encodeURIComponent(cleanUsername)}`);
         if (existing && existing.length > 0) {
-          return existing[0];
+          return { success: true, player: existing[0], isExisting: true };
         }
 
         const inserted = await this.restPost('players', {
           username: cleanUsername,
+          legal_name: cleanLegalName,
           credits: 0,
           total_earned: 0,
           highest_win: 0,
@@ -331,10 +339,10 @@
           terms_accepted_at: new Date().toISOString(),
           session_status: 'waiting_for_code'
         });
-        return inserted && inserted[0] ? inserted[0] : null;
+        return { success: true, player: inserted && inserted[0] ? inserted[0] : null, isExisting: false };
       } catch (err) {
-        console.warn("[Supabase] Error registering player step 1:", err.message);
-        return null;
+        console.warn("[Supabase] Error registering player:", err.message);
+        return { success: false, message: err.message };
       }
     }
 
@@ -488,6 +496,7 @@
               credits: existingPlayer.credits,
               creditsGranted: 0,
               username: existingPlayer.username,
+              legalName: existingPlayer.legal_name || existingPlayer.username,
               totalEarned: existingPlayer.total_earned,
               highestWin: existingPlayer.highest_win,
               spinsCount: existingPlayer.total_spins,
@@ -508,6 +517,7 @@
               credits: p.credits,
               creditsGranted: 0,
               username: p.username,
+              legalName: p.legal_name || p.username,
               totalEarned: p.total_earned,
               highestWin: p.highest_win,
               spinsCount: p.total_spins,
@@ -527,7 +537,27 @@
             p_username: cleanUsername
           });
 
-          if (!error && data) return data;
+          if (!error && data) {
+            if (data.success) {
+              try {
+                const { data: p } = await this.client
+                  .from('players')
+                  .select('*')
+                  .ilike('username', cleanUsername)
+                  .maybeSingle();
+                if (p) {
+                  data.legalName = p.legal_name || p.username;
+                  data.credits = p.credits;
+                  data.totalEarned = p.total_earned;
+                  data.highestWin = p.highest_win;
+                  data.spinsCount = p.total_spins;
+                }
+              } catch (profileErr) {
+                // Ignore profile fetch error
+              }
+            }
+            return data;
+          }
         } catch (err) {
           console.warn("[Supabase] RPC redeem error via client:", err.message);
         }
@@ -558,7 +588,8 @@
           message: "Demo Play Code verified!",
           credits: offlineCodes[formattedCode],
           creditsGranted: offlineCodes[formattedCode],
-          username: cleanUsername
+          username: cleanUsername,
+          legalName: cleanUsername
         };
       }
 
@@ -566,6 +597,11 @@
         success: false,
         message: "Invalid 4-digit Play Code! Ask Admin or use demo code '7777'."
       };
+    }
+
+    // Dedicated Login wrapper
+    async loginWithAuthCode(username, code) {
+      return await this.redeemPlayCode(code, username);
     }
 
     // ================= ADMIN PANEL OPERATIONS =================
@@ -614,6 +650,37 @@
         return { success: true, data: inserted && inserted[0] ? inserted[0] : inserted };
       } catch (err) {
         console.warn("[Supabase Admin] Error creating code:", err.message);
+        return { success: false, message: err.message };
+      }
+    }
+
+    async adminQuickIssueCode(username, credits = 1000) {
+      if (!this.isConnected) await this.init();
+
+      // Generate random unique 4-digit code
+      const newCode = Math.floor(1000 + Math.random() * 9000).toString();
+      const payload = {
+        code: newCode,
+        assigned_username: username ? username.trim() : null,
+        credits_granted: parseInt(credits, 10) || 1000,
+        status: 'ready'
+      };
+
+      try {
+        if (this.client) {
+          const { data, error } = await this.client
+            .from('play_codes')
+            .insert([payload])
+            .select()
+            .single();
+
+          if (!error && data) return { success: true, code: newCode, credits: payload.credits_granted, data };
+        }
+
+        const inserted = await this.restPost('play_codes', payload);
+        return { success: true, code: newCode, credits: payload.credits_granted, data: inserted && inserted[0] ? inserted[0] : inserted };
+      } catch (err) {
+        console.warn("[Supabase Admin] Error quick-issuing code:", err.message);
         return { success: false, message: err.message };
       }
     }

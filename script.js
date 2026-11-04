@@ -47,11 +47,23 @@
   const sessionTimerEl = document.getElementById('session-timer');
   const sessionTimerBadge = document.getElementById('session-timer-badge');
 
+  // DOM Elements - Separated Login & Registration Modal
   const playerModal = document.getElementById('player-modal');
-  const playerForm = document.getElementById('player-form');
-  const playerNameInput = document.getElementById('player-name-input');
-  const btnSavePlayer = document.getElementById('btn-save-player');
-  const btnCancelModal = document.getElementById('btn-cancel-modal');
+  const tabBtnLogin = document.getElementById('tab-btn-login');
+  const tabBtnRegister = document.getElementById('tab-btn-register');
+  const viewAuthLogin = document.getElementById('view-auth-login');
+  const viewAuthRegister = document.getElementById('view-auth-register');
+  const authLoginForm = document.getElementById('auth-login-form');
+  const authRegisterForm = document.getElementById('auth-register-form');
+  const loginUsernameInput = document.getElementById('login-username-input');
+  const loginCodeInput = document.getElementById('login-code-input');
+  const btnLoginSubmit = document.getElementById('btn-login-submit');
+  const linkGotoRegister = document.getElementById('link-goto-register');
+  const registerLegalNameInput = document.getElementById('register-legal-name-input');
+  const registerUsernameInput = document.getElementById('register-username-input');
+  const registerTermsAgree = document.getElementById('register-terms-agree');
+  const btnRegisterSubmit = document.getElementById('btn-register-submit');
+  const linkGotoLogin = document.getElementById('link-goto-login');
 
   // DOM Elements - Live Ticker & Cloud Status
   const tickerMsg = document.getElementById('ticker-msg');
@@ -261,62 +273,177 @@
     leaderboardBody.innerHTML = html;
   }
 
-  // ================= 4. PLAYER COMPLIANCE & 4-DIGIT PLAY X CODE GATE =================
-  let pendingPlayerName = '';
+  // ================= 4. SEPARATED PLAYER LOGIN & REGISTRATION FLOWS =================
+  function switchAuthTab(tab = 'login') {
+    if (tab === 'login') {
+      tabBtnLogin.classList.add('active');
+      tabBtnRegister.classList.remove('active');
+      viewAuthLogin.style.display = 'block';
+      viewAuthRegister.style.display = 'none';
 
-  const modalStep1 = document.getElementById('modal-step-1');
-  const modalStep2 = document.getElementById('modal-step-2');
-  const step1Form = document.getElementById('step-1-form');
-  const step2Form = document.getElementById('step-2-form');
-  const termsAgreeCheck = document.getElementById('terms-agree-check');
-  const playCodeInput = document.getElementById('play-code-input');
-  const btnBackToStep1 = document.getElementById('btn-back-to-step1');
+      // Prefill saved username if input is empty
+      if (!loginUsernameInput.value.trim()) {
+        const savedUser = player.name || localStorage.getItem('jackpot_saved_username') || '';
+        loginUsernameInput.value = savedUser;
+      }
 
-  function openPlayerModal(isFirstTime = false) {
-    playerNameInput.value = player.name || '';
-    modalStep1.style.display = 'block';
-    modalStep2.style.display = 'none';
+      setTimeout(() => {
+        if (loginUsernameInput.value.trim()) {
+          loginCodeInput.focus();
+        } else {
+          loginUsernameInput.focus();
+        }
+      }, 100);
+    } else {
+      tabBtnRegister.classList.add('active');
+      tabBtnLogin.classList.remove('active');
+      viewAuthRegister.style.display = 'block';
+      viewAuthLogin.style.display = 'none';
+      setTimeout(() => registerLegalNameInput.focus(), 100);
+    }
+  }
+
+  function openPlayerModal(defaultTab = 'login', isFirstTime = false) {
     playerModal.classList.add('active');
-    setTimeout(() => playerNameInput.focus(), 150);
+    switchAuthTab(defaultTab);
   }
 
   function closePlayerModal() {
     playerModal.classList.remove('active');
   }
 
-  // Step 1: Legal Name & Indian Regulatory Terms
-  async function handleStep1Submit(e) {
+  // FLOW A: New Player Registration (Legal Name + Handle + 18+ Consent)
+  async function handleRegisterSubmit(e) {
     if (e) e.preventDefault();
-    const entered = playerNameInput.value.trim();
-    if (!entered) {
-      alert("Please enter your legal name!");
+    const legalName = registerLegalNameInput.value.trim();
+    const username = registerUsernameInput.value.trim().replace(/^@+/, '');
+
+    if (!legalName || legalName.length < 2) {
+      alert("Please enter your full legal name as per government ID.");
+      registerLegalNameInput.focus();
       return;
     }
-    if (!termsAgreeCheck.checked) {
+
+    if (!username || username.length < 3) {
+      alert("Please choose a player username / handle (at least 3 characters).");
+      registerUsernameInput.focus();
+      return;
+    }
+
+    if (!/^[a-zA-Z0-9_]{3,24}$/.test(username)) {
+      alert("Username can only contain letters, numbers, and underscores (3-24 characters, no spaces).");
+      registerUsernameInput.focus();
+      return;
+    }
+
+    if (!registerTermsAgree.checked) {
       alert("You must confirm you are 18+ and accept the Indian Gaming Terms & Conditions to proceed.");
       return;
     }
 
-    pendingPlayerName = entered;
     window.slotAudio.playButtonClick();
+    const origBtnText = btnRegisterSubmit.querySelector('span').textContent;
+    btnRegisterSubmit.querySelector('span').textContent = 'REGISTERING ACCOUNT...';
+    btnRegisterSubmit.disabled = true;
 
-    // Immediately register player in Supabase so Admin Dashboard displays them in Registered Players list!
-    if (window.supabaseManager) {
-      try {
-        await window.supabaseManager.registerPlayerStep1(pendingPlayerName);
-      } catch (err) {
-        console.warn("Could not register player step 1 immediately:", err);
+    try {
+      if (window.supabaseManager) {
+        const res = await window.supabaseManager.registerNewPlayer(username, legalName);
+        if (res && res.success === false) {
+          alert(res.message || "Could not register player profile. Please try another username.");
+          btnRegisterSubmit.querySelector('span').textContent = origBtnText;
+          btnRegisterSubmit.disabled = false;
+          return;
+        }
       }
+    } catch (err) {
+      console.warn("Registration network notice:", err);
     }
 
-    // Transition smoothly to Step 2
-    modalStep1.style.display = 'none';
-    modalStep2.style.display = 'block';
-    playCodeInput.value = '';
-    setTimeout(() => playCodeInput.focus(), 100);
+    btnRegisterSubmit.querySelector('span').textContent = origBtnText;
+    btnRegisterSubmit.disabled = false;
+
+    // Save username locally so login is prefilled
+    localStorage.setItem('jackpot_saved_username', username);
+    loginUsernameInput.value = username;
+
+    window.slotAudio.playSmallWin();
+    showWinBanner(`ACCOUNT CREATED!`, `WELCOME @${username.toUpperCase()}`);
+
+    // Switch smoothly to the separated Login tab
+    switchAuthTab('login');
+    loginCodeInput.value = '';
+    setTimeout(() => {
+      loginCodeInput.focus();
+      showControlToast("Account registered! Enter your 4-digit Play X Code to start playing.");
+    }, 150);
   }
 
-  // ================= 4. SESSION EXPIRATION & INACTIVITY ENGINE =================
+  // FLOW B: Player Login with Username & 4-Digit Play X Code
+  async function handleLoginSubmit(e) {
+    if (e) e.preventDefault();
+    const username = loginUsernameInput.value.trim().replace(/^@+/, '');
+    const code = loginCodeInput.value.trim();
+
+    if (!username) {
+      alert("Please enter your registered Username!");
+      loginUsernameInput.focus();
+      return;
+    }
+
+    if (!code || code.length !== 4) {
+      alert("Please enter a 4-digit numeric Play X Code!");
+      loginCodeInput.focus();
+      return;
+    }
+
+    window.slotAudio.playButtonClick();
+    const origBtnText = btnLoginSubmit.querySelector('span').textContent;
+    btnLoginSubmit.querySelector('span').textContent = 'VALIDATING CODE...';
+    btnLoginSubmit.disabled = true;
+
+    const res = await window.supabaseManager.loginWithAuthCode(username, code);
+    btnLoginSubmit.querySelector('span').textContent = origBtnText;
+    btnLoginSubmit.disabled = false;
+
+    if (res && res.success) {
+      player.name = res.username || username;
+      player.legalName = res.legalName || player.name;
+      player.sessionCode = code;
+      player.credits = Number(res.credits) || 1000;
+      player.termsAccepted = true;
+      if (res.totalEarned !== undefined) player.totalEarned = Number(res.totalEarned);
+      if (res.highestWin !== undefined) player.highestWin = Number(res.highestWin);
+      if (res.spinsCount !== undefined) player.spinsCount = Number(res.spinsCount);
+
+      localStorage.setItem('jackpot_saved_username', player.name);
+      savePlayerData();
+      updateHUD();
+      closePlayerModal();
+
+      // Start 15-minute Session Timer
+      startSessionTimer();
+
+      window.slotAudio.playSmallWin();
+      spawnCoins(35);
+
+      if (res.isReturning) {
+        showWinBanner(`WELCOME BACK, ${player.name.toUpperCase()}!`, `RESTORED ${player.credits.toLocaleString()} CREDITS`);
+      } else {
+        showWinBanner(`SESSION ACTIVATED: ${code}`, `+${Number(res.creditsGranted || 1000).toLocaleString()} CREDITS LOADED!`);
+      }
+    } else {
+      loginCodeInput.style.borderColor = '#ef4444';
+      loginCodeInput.style.boxShadow = '0 0 12px rgba(239, 68, 68, 0.6)';
+      setTimeout(() => {
+        loginCodeInput.style.borderColor = '#78350f';
+        loginCodeInput.style.boxShadow = 'inset 0 3px 6px rgba(0,0,0,0.15)';
+      }, 1500);
+      alert(res.message || "Invalid or unauthorized 4-digit Play Code! Ask Admin or use demo code '7777'.");
+    }
+  }
+
+  // ================= 5. SESSION EXPIRATION & INACTIVITY ENGINE =================
   const SESSION_DURATION_SECONDS = 15 * 60; // 15 Minutes session lifetime
   const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000; // 5 Minutes idle timeout
   let sessionSecondsRemaining = SESSION_DURATION_SECONDS;
@@ -379,7 +506,6 @@
     }
 
     const expiredPlayerName = player.name;
-    const expiredCode = player.sessionCode;
 
     // Mark player session expired in Supabase if online
     if (window.supabaseManager && window.supabaseManager.isConnected && expiredPlayerName) {
@@ -400,65 +526,14 @@
     showWinBanner("SESSION EXPIRED", "ENTER AUTH CODE TO CONTINUE");
 
     setTimeout(() => {
-      // Pre-fill name and code so user can easily re-authenticate with their admin authcode
-      playerNameInput.value = expiredPlayerName || '';
-      playCodeInput.value = expiredCode || '';
-      openPlayerModal(true);
+      // Pre-fill username and clear code so user can easily re-authenticate with their admin authcode
+      loginUsernameInput.value = expiredPlayerName || '';
+      loginCodeInput.value = '';
+      openPlayerModal('login', true);
       if (reason) {
         showControlToast(reason);
       }
     }, 1600);
-  }
-
-  // Step 2: 4-Digit Play X Code Validation & Session Activation
-  async function handleStep2Submit(e) {
-    if (e) e.preventDefault();
-    const code = playCodeInput.value.trim();
-    if (!code || code.length !== 4) {
-      alert("Please enter a 4-digit numeric Play Code!");
-      return;
-    }
-
-    const submitBtn = document.getElementById('btn-submit-play-code');
-    const origText = submitBtn.querySelector('span').textContent;
-    submitBtn.querySelector('span').textContent = 'VALIDATING CODE...';
-
-    const res = await window.supabaseManager.redeemPlayCode(code, pendingPlayerName);
-    submitBtn.querySelector('span').textContent = origText;
-
-    if (res && res.success) {
-      player.name = pendingPlayerName;
-      player.sessionCode = code;
-      player.credits = Number(res.credits) || 1000;
-      player.termsAccepted = true;
-      if (res.totalEarned !== undefined) player.totalEarned = Number(res.totalEarned);
-      if (res.highestWin !== undefined) player.highestWin = Number(res.highestWin);
-      if (res.spinsCount !== undefined) player.spinsCount = Number(res.spinsCount);
-
-      savePlayerData();
-      updateHUD();
-      closePlayerModal();
-
-      // Start 15-minute Session Timer
-      startSessionTimer();
-
-      window.slotAudio.playSmallWin();
-      spawnCoins(35);
-
-      if (res.isReturning) {
-        showWinBanner(`WELCOME BACK, ${player.name.toUpperCase()}!`, `RESTORED ${player.credits.toLocaleString()} CREDITS`);
-      } else {
-        showWinBanner(`SESSION ACTIVATED: ${code}`, `+${Number(res.creditsGranted || 1000).toLocaleString()} CREDITS LOADED!`);
-      }
-    } else {
-      playCodeInput.style.borderColor = '#ef4444';
-      playCodeInput.style.boxShadow = '0 0 12px rgba(239, 68, 68, 0.6)';
-      setTimeout(() => {
-        playCodeInput.style.borderColor = '#78350f';
-        playCodeInput.style.boxShadow = 'inset 0 3px 6px rgba(0,0,0,0.15)';
-      }, 1500);
-      alert(res.message || "Invalid or already used 4-digit Play Code! Ask Admin or use demo code '7777'.");
-    }
   }
 
   // Frontend Player Exit / Logout & Account Switch Handler
@@ -1169,14 +1244,14 @@
       }
     });
 
-    // Two-Step Player Onboarding & 4-Digit Play X Code Handlers
-    step1Form.addEventListener('submit', handleStep1Submit);
-    step2Form.addEventListener('submit', handleStep2Submit);
-    btnBackToStep1.addEventListener('click', () => {
-      modalStep1.style.display = 'block';
-      modalStep2.style.display = 'none';
-      playerNameInput.focus();
-    });
+    // Separated Login and Registration Tab & Form Handlers
+    tabBtnLogin.addEventListener('click', () => switchAuthTab('login'));
+    tabBtnRegister.addEventListener('click', () => switchAuthTab('register'));
+    linkGotoRegister.addEventListener('click', () => switchAuthTab('register'));
+    linkGotoLogin.addEventListener('click', () => switchAuthTab('login'));
+
+    authLoginForm.addEventListener('submit', handleLoginSubmit);
+    authRegisterForm.addEventListener('submit', handleRegisterSubmit);
     btnSwitchPlayer.addEventListener('click', handlePlayerLogout);
 
     // Leaderboard Modal Handlers
@@ -1206,7 +1281,7 @@
     initSupabaseCloud();
 
     if (!player.name || !player.sessionCode) {
-      setTimeout(() => openPlayerModal(true), 400);
+      setTimeout(() => openPlayerModal('login', true), 400);
     } else {
       startSessionTimer();
       showControlToast(`WELCOME BACK, ${player.name.toUpperCase()}!`);
