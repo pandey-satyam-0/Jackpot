@@ -295,7 +295,7 @@
   }
 
   // Step 1: Legal Name & Indian Regulatory Terms
-  function handleStep1Submit(e) {
+  async function handleStep1Submit(e) {
     if (e) e.preventDefault();
     const entered = playerNameInput.value.trim();
     if (!entered) {
@@ -309,6 +309,15 @@
 
     pendingPlayerName = entered;
     window.slotAudio.playButtonClick();
+
+    // Immediately register player in Supabase so Admin Dashboard displays them in Registered Players list!
+    if (window.supabaseManager) {
+      try {
+        await window.supabaseManager.registerPlayerStep1(pendingPlayerName);
+      } catch (err) {
+        console.warn("Could not register player step 1 immediately:", err);
+      }
+    }
 
     // Transition smoothly to Step 2
     modalStep1.style.display = 'none';

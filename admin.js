@@ -50,9 +50,19 @@
   let lastGeneratedCode = '';
 
   // ================= 1. INITIALIZATION & AUTH =================
-  function init() {
-    checkAuth();
+  async function init() {
     setupEventListeners();
+
+    // Auto-connect to Supabase immediately on script boot
+    if (window.supabaseManager) {
+      try {
+        await window.supabaseManager.init();
+      } catch (e) {
+        console.warn("[Admin] Init Supabase notice:", e);
+      }
+    }
+
+    checkAuth();
   }
 
   function checkAuth() {
@@ -74,22 +84,27 @@
     }
   }
 
-  function showDashboard() {
+  async function showDashboard() {
     loginOverlay.style.display = 'none';
     adminLayout.style.display = 'block';
 
     // Seed initial random 4-digit code in the generator box
     randomizeCodeInput();
 
+    // Ensure Supabase is connected
+    if (window.supabaseManager && !window.supabaseManager.isConnected) {
+      await window.supabaseManager.init();
+    }
+
     // Check DB status
     updateDbStatus();
 
     // Initial Load
-    loadAllAdminData();
+    await loadAllAdminData();
 
-    // Auto-poll every 8 seconds for live dashboard updates
+    // Auto-poll every 4 seconds for live dashboard updates
     if (pollInterval) clearInterval(pollInterval);
-    pollInterval = setInterval(loadAllAdminData, 8000);
+    pollInterval = setInterval(loadAllAdminData, 4000);
   }
 
   function updateDbStatus() {
@@ -205,9 +220,17 @@
     }
 
     playersTableBody.innerHTML = players.map(p => {
-      const codeBadge = p.session_code 
-        ? `<span class="badge bg-light text-dark border border-success fw-bold" style="font-family:monospace; font-size:13px;">${escapeHtml(p.session_code)}</span>`
-        : `<span class="text-muted">—</span>`;
+      let codeBadge = `<span class="text-muted">—</span>`;
+      if (p.session_code) {
+        codeBadge = `<span class="badge bg-light text-dark border border-success fw-bold" style="font-family:monospace; font-size:13px;">${escapeHtml(p.session_code)}</span>`;
+      } else if (p.session_status === 'waiting_for_code') {
+        codeBadge = `<span class="badge bg-warning text-dark border border-warning fw-bold">⏳ Needs Code</span>`;
+      }
+
+      let complianceTag = `<span class="badge bg-info text-dark" title="Verified 18+ & Indian Gaming Regulatory Consent">✅ Verified (18+)</span>`;
+      if (p.session_status === 'waiting_for_code') {
+        complianceTag += ` <span class="badge bg-warning text-dark ms-1">Pending Code</span>`;
+      }
 
       return `
         <tr>
@@ -217,9 +240,10 @@
           <td class="text-center text-danger fw-bold">${Number(p.highest_win || 0).toLocaleString()}</td>
           <td class="text-center text-muted">${Number(p.total_spins || 0).toLocaleString()}</td>
           <td class="text-center">${codeBadge}</td>
-          <td class="text-center"><span class="badge bg-info text-dark" title="Verified 18+ & Indian Gaming Regulatory Consent">✅ Verified (18+)</span></td>
+          <td class="text-center">${complianceTag}</td>
           <td class="text-center text-muted small">${formatDate(p.created_at)}</td>
           <td class="text-center">
+            <button class="btn btn-warning btn-sm me-1 fw-bold text-dark" data-action="quick-gen-code" data-username="${escapeHtml(p.username)}" title="Generate code for this user">🔑 Code</button>
             <button class="btn btn-success btn-sm me-1 fw-bold" data-action="refill-credits" data-username="${escapeHtml(p.username)}" data-amount="500" title="Add 500 Credits">+500</button>
             <button class="btn btn-primary btn-sm me-1 fw-bold" data-action="refill-credits" data-username="${escapeHtml(p.username)}" data-amount="2500" title="Add 2,500 Credits">+2.5k</button>
             <button class="btn btn-outline-secondary btn-sm" data-action="custom-refill" data-username="${escapeHtml(p.username)}" title="Set custom credits">✏️ Custom</button>
@@ -286,12 +310,12 @@
   // ================= 4. EVENT LISTENERS =================
   function setupEventListeners() {
     // 1. Login Form
-    loginForm.addEventListener('submit', (e) => {
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const code = passcodeField.value.trim();
       if (code === DEFAULT_MASTER_KEY || code === 'admin' || code === '7777') {
         sessionStorage.setItem(AUTH_KEY, 'true');
-        showDashboard();
+        await showDashboard();
       } else {
         alert('Invalid Admin Master Passcode! Default passcode is: admin777');
         passcodeField.value = '';
@@ -315,8 +339,11 @@
 
     // 3. Header Refresh
     if (btnHeaderRefresh) {
-      btnHeaderRefresh.addEventListener('click', () => {
+      btnHeaderRefresh.addEventListener('click', async () => {
         btnHeaderRefresh.textContent = '🔄 Loading...';
+        if (window.supabaseManager) {
+          await window.supabaseManager.init();
+        }
         loadAllAdminData().finally(() => {
           btnHeaderRefresh.textContent = '🔄 Refresh Data';
         });
@@ -444,7 +471,13 @@
       const action = btn.dataset.action;
       const username = btn.dataset.username;
 
-      if (action === 'refill-credits') {
+      if (action === 'quick-gen-code') {
+        codeAssignUser.value = username;
+        randomizeCodeInput();
+        const sec = document.getElementById('section-codes');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+        codeInputNumber.focus();
+      } else if (action === 'refill-credits') {
         const amount = parseInt(btn.dataset.amount, 10) || 500;
         btn.disabled = true;
         await window.supabaseManager.adminAdjustCredits(username, amount);
