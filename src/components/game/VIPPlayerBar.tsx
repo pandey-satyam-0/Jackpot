@@ -49,6 +49,25 @@ export const VIPPlayerBar: React.FC<VIPPlayerBarProps> = ({
           >
             🏆 Ranks
           </button>
+          <a
+            href="/admin"
+            target="_blank"
+            rel="noreferrer"
+            className="btn-sm"
+            id="btn-admin"
+            title="Open Sneat Casino Admin Suite"
+            style={{
+              textDecoration: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              background: 'linear-gradient(180deg, #78350f 0%, #451a03 100%)',
+              border: '1px solid #d97706',
+              color: '#fef08a'
+            }}
+          >
+            👑 Admin
+          </a>
           <button
             type="button"
             className="btn-sm logout-btn"

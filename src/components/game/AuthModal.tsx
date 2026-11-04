@@ -201,7 +201,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
 
               <div className="code-hint-box">
-                <span>🔑 Need a code? Ask your Admin or check the <strong>👑 Admin Panel</strong>.</span>
+                <span>
+                  🔑 Need a code? Ask your Admin or open the{' '}
+                  <a
+                    href="/admin"
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: '#991b1b', fontWeight: 800, textDecoration: 'underline' }}
+                  >
+                    👑 Admin Panel
+                  </a>.
+                </span>
                 <small>Demo Testing Codes: <strong>7777</strong> (+5,000) or <strong>1234</strong> (+1,000)</small>
               </div>
 
