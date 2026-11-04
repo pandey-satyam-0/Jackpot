@@ -18,11 +18,28 @@ export const SneatAdmin: React.FC = () => {
     return sessionStorage.getItem(AUTH_STORAGE_KEY) === 'true';
   });
 
-  const [activeSection, setActiveSection] = useState<string>('codes');
+  // Detect section from URL hash if provided
+  const [activeSection, setActiveSection] = useState<string>(() => {
+    const hash = window.location.hash.toLowerCase().replace('#section-', '').replace('#', '');
+    if (['codes', 'players', 'spins', 'overview'].includes(hash)) {
+      return hash;
+    }
+    return 'overview';
+  });
+
   const [codes, setCodes] = useState<PlayCode[]>([]);
   const [players, setPlayers] = useState<PlayerRecord[]>([]);
   const [spins, setSpins] = useState<SpinHistoryRecord[]>([]);
   const [isConnected, setIsConnected] = useState<boolean>(supabaseService.isConnected);
+
+  // Isolate body styling for pure Sneat admin layout
+  useEffect(() => {
+    document.body.classList.add('admin-mode');
+    document.body.classList.remove('game-mode');
+    return () => {
+      document.body.classList.remove('admin-mode');
+    };
+  }, []);
 
   const loadAllData = useCallback(async () => {
     setIsConnected(supabaseService.isConnected);
@@ -44,10 +61,15 @@ export const SneatAdmin: React.FC = () => {
     if (!isAuthenticated) return;
 
     loadAllData();
-    // Auto-poll every 4 seconds for live sync
-    const interval = setInterval(loadAllData, 4000);
+    // Auto-poll every 3 seconds for realtime sync
+    const interval = setInterval(loadAllData, 3000);
     return () => clearInterval(interval);
   }, [isAuthenticated, loadAllData]);
+
+  const handleSelectSection = (sec: string) => {
+    setActiveSection(sec);
+    window.location.hash = `section-${sec}`;
+  };
 
   if (!isAuthenticated) {
     return (
@@ -75,11 +97,9 @@ export const SneatAdmin: React.FC = () => {
       {/* Sidebar */}
       <SneatSidebar
         activeSection={activeSection}
-        onSelectSection={sec => {
-          setActiveSection(sec);
-          const el = document.getElementById(`section-${sec}`);
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }}
+        readyCodesCount={readyCodesCount}
+        playersCount={players.length}
+        onSelectSection={handleSelectSection}
       />
 
       {/* Main Column */}
@@ -93,12 +113,15 @@ export const SneatAdmin: React.FC = () => {
 
         {/* Content Container */}
         <main className="sneat-container">
-          {/* Page Title */}
+          {/* Page Header */}
           <div className="sneat-page-header">
             <div>
-              <h1 className="sneat-page-title">Sneat Casino Administration Suite</h1>
+              <h1 className="sneat-page-title">
+                <span>🛡️</span>
+                <span>Sneat Casino Administration Suite</span>
+              </h1>
               <p className="sneat-page-subtitle">
-                Official Sneat Design Integration • Live Supabase PostgreSQL • 4-Digit Play X Codes &amp; KYC Verification
+                Official Sneat Design Integration • Live Supabase PostgreSQL Backend • 4-Digit Play X Codes &amp; KYC Verification
               </p>
             </div>
             <div>
@@ -108,12 +131,44 @@ export const SneatAdmin: React.FC = () => {
                 rel="noreferrer"
                 className="sneat-btn sneat-btn-primary"
               >
-                🎮 Open Slot Game Window
+                🎮 Open Vegas Slot Game ↗
               </a>
             </div>
           </div>
 
-          {/* KPI Metrics */}
+          {/* Quick View Navigation Pill Bar */}
+          <div className="sneat-nav-pills">
+            <button
+              type="button"
+              className={`sneat-nav-pill ${activeSection === 'overview' ? 'active' : ''}`}
+              onClick={() => handleSelectSection('overview')}
+            >
+              📊 All Overview
+            </button>
+            <button
+              type="button"
+              className={`sneat-nav-pill ${activeSection === 'codes' ? 'active' : ''}`}
+              onClick={() => handleSelectSection('codes')}
+            >
+              🔑 4-Digit Play Codes ({readyCodesCount})
+            </button>
+            <button
+              type="button"
+              className={`sneat-nav-pill ${activeSection === 'players' ? 'active' : ''}`}
+              onClick={() => handleSelectSection('players')}
+            >
+              👥 Registered Players ({players.length})
+            </button>
+            <button
+              type="button"
+              className={`sneat-nav-pill ${activeSection === 'spins' ? 'active' : ''}`}
+              onClick={() => handleSelectSection('spins')}
+            >
+              📜 Live Spin Audit ({spins.length})
+            </button>
+          </div>
+
+          {/* Realtime KPI Metrics */}
           <SneatKpis
             playersCount={players.length}
             readyCodesCount={readyCodesCount}
@@ -121,31 +176,68 @@ export const SneatAdmin: React.FC = () => {
             totalSpins={totalSpinsCount}
           />
 
-          {/* Section 1: 4-Digit Code Generator */}
-          <CodeGeneratorCard
-            players={players}
-            onCodeCreated={loadAllData}
-          />
+          {/* VIEW MODE 1: OVERVIEW (All Sections) */}
+          {activeSection === 'overview' && (
+            <>
+              {/* 4-Digit Code Generator Card */}
+              <CodeGeneratorCard
+                players={players}
+                onCodeCreated={loadAllData}
+              />
 
-          {/* Play Codes Table */}
-          <PlayCodesTable
-            codes={codes}
-            onRefresh={loadAllData}
-          />
+              {/* Active & Historical Codes Table */}
+              <PlayCodesTable
+                codes={codes}
+                onRefresh={loadAllData}
+              />
 
-          {/* Section 2: Registered Players Management (KYC & Legal Name Revealed) */}
-          <PlayersTable
-            players={players}
-            onRefresh={loadAllData}
-          />
+              {/* Registered Players Management (KYC & Balances) */}
+              <PlayersTable
+                players={players}
+                onRefresh={loadAllData}
+              />
 
-          {/* Section 3: Live Realtime Spin Audit Feed */}
-          <SpinAuditTable
-            spins={spins}
-            onRefresh={loadAllData}
-          />
+              {/* Live Realtime Spin Audit Feed */}
+              <SpinAuditTable
+                spins={spins}
+                onRefresh={loadAllData}
+              />
+            </>
+          )}
+
+          {/* VIEW MODE 2: 4-DIGIT PLAY CODES */}
+          {activeSection === 'codes' && (
+            <>
+              <CodeGeneratorCard
+                players={players}
+                onCodeCreated={loadAllData}
+              />
+              <PlayCodesTable
+                codes={codes}
+                onRefresh={loadAllData}
+              />
+            </>
+          )}
+
+          {/* VIEW MODE 3: REGISTERED PLAYERS & KYC */}
+          {activeSection === 'players' && (
+            <PlayersTable
+              players={players}
+              onRefresh={loadAllData}
+            />
+          )}
+
+          {/* VIEW MODE 4: LIVE SPIN AUDIT */}
+          {activeSection === 'spins' && (
+            <SpinAuditTable
+              spins={spins}
+              onRefresh={loadAllData}
+            />
+          )}
         </main>
       </div>
     </div>
   );
 };
+
+export default SneatAdmin;

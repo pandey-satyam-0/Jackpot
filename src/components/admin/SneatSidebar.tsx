@@ -2,11 +2,15 @@ import React from 'react';
 
 interface SneatSidebarProps {
   activeSection: string;
+  readyCodesCount?: number;
+  playersCount?: number;
   onSelectSection: (section: string) => void;
 }
 
 export const SneatSidebar: React.FC<SneatSidebarProps> = ({
   activeSection,
+  readyCodesCount = 0,
+  playersCount = 0,
   onSelectSection
 }) => {
   return (
@@ -14,12 +18,30 @@ export const SneatSidebar: React.FC<SneatSidebarProps> = ({
       {/* Brand */}
       <div className="sneat-brand">
         <div className="sneat-brand-icon">🎰</div>
-        <span className="sneat-brand-text">Sneat Jackpot</span>
+        <div>
+          <div className="sneat-brand-text">Sneat Jackpot</div>
+          <div style={{ fontSize: '0.7rem', color: '#a1acb8', fontWeight: 600, textTransform: 'uppercase' }}>
+            Vegas Master Admin
+          </div>
+        </div>
       </div>
 
       {/* Menu */}
       <ul className="sneat-menu">
-        <li className="sneat-menu-header">MANAGEMENT</li>
+        <li className="sneat-menu-header">DASHBOARDS</li>
+
+        <li>
+          <button
+            type="button"
+            className={`sneat-menu-item ${activeSection === 'overview' ? 'active' : ''}`}
+            onClick={() => onSelectSection('overview')}
+          >
+            <span>📊</span>
+            <span>Dashboard Overview</span>
+          </button>
+        </li>
+
+        <li className="sneat-menu-header">CASINO OPERATIONS</li>
 
         <li>
           <button
@@ -28,7 +50,12 @@ export const SneatSidebar: React.FC<SneatSidebarProps> = ({
             onClick={() => onSelectSection('codes')}
           >
             <span>🔑</span>
-            <span>4-Digit Play Codes</span>
+            <span style={{ flex: 1 }}>4-Digit Play Codes</span>
+            {readyCodesCount > 0 && (
+              <span className="sneat-badge sneat-badge-success" style={{ fontSize: '0.7rem', padding: '2px 6px' }}>
+                {readyCodesCount}
+              </span>
+            )}
           </button>
         </li>
 
@@ -39,7 +66,12 @@ export const SneatSidebar: React.FC<SneatSidebarProps> = ({
             onClick={() => onSelectSection('players')}
           >
             <span>👥</span>
-            <span>Registered Players</span>
+            <span style={{ flex: 1 }}>Player Profiles (KYC)</span>
+            {playersCount > 0 && (
+              <span className="sneat-badge sneat-badge-primary" style={{ fontSize: '0.7rem', padding: '2px 6px' }}>
+                {playersCount}
+              </span>
+            )}
           </button>
         </li>
 
@@ -50,11 +82,14 @@ export const SneatSidebar: React.FC<SneatSidebarProps> = ({
             onClick={() => onSelectSection('spins')}
           >
             <span>📜</span>
-            <span>Live Spin Audit</span>
+            <span style={{ flex: 1 }}>Live Spin Audit Feed</span>
+            <span className="sneat-badge sneat-badge-warning" style={{ fontSize: '0.65rem', padding: '2px 5px' }}>
+              LIVE
+            </span>
           </button>
         </li>
 
-        <li className="sneat-menu-header">PLATFORM</li>
+        <li className="sneat-menu-header">PLATFORM SHORTCUTS</li>
 
         <li>
           <a
@@ -64,7 +99,7 @@ export const SneatSidebar: React.FC<SneatSidebarProps> = ({
             className="sneat-menu-item"
           >
             <span>🎮</span>
-            <span>Launch Slot Game ↗</span>
+            <span>Open Vegas Slot Game ↗</span>
           </a>
         </li>
 

@@ -66,6 +66,15 @@ export const SlotGame: React.FC = () => {
     lastActivityRef.current = Date.now();
   }, []);
 
+  // Set body class for 100vh game layout
+  useEffect(() => {
+    document.body.classList.add('game-mode');
+    document.body.classList.remove('admin-mode');
+    return () => {
+      document.body.classList.remove('game-mode');
+    };
+  }, []);
+
   // Check login on mount
   useEffect(() => {
     if (!player.name || !player.sessionCode) {
