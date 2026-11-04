@@ -326,6 +326,9 @@
       player.sessionCode = code;
       player.credits = Number(res.credits) || 1000;
       player.termsAccepted = true;
+      if (res.totalEarned !== undefined) player.totalEarned = Number(res.totalEarned);
+      if (res.highestWin !== undefined) player.highestWin = Number(res.highestWin);
+      if (res.spinsCount !== undefined) player.spinsCount = Number(res.spinsCount);
 
       savePlayerData();
       updateHUD();
@@ -333,7 +336,12 @@
 
       window.slotAudio.playSmallWin();
       spawnCoins(35);
-      showWinBanner(`SESSION ACTIVATED: ${code}`, `+${Number(res.creditsGranted || 1000).toLocaleString()} CREDITS LOADED!`);
+
+      if (res.isReturning) {
+        showWinBanner(`WELCOME BACK, ${player.name.toUpperCase()}!`, `RESTORED ${player.credits.toLocaleString()} CREDITS`);
+      } else {
+        showWinBanner(`SESSION ACTIVATED: ${code}`, `+${Number(res.creditsGranted || 1000).toLocaleString()} CREDITS LOADED!`);
+      }
     } else {
       playCodeInput.style.borderColor = '#ef4444';
       playCodeInput.style.boxShadow = '0 0 12px rgba(239, 68, 68, 0.6)';
@@ -343,6 +351,51 @@
       }, 1500);
       alert(res.message || "Invalid or already used 4-digit Play Code! Ask Admin or use demo code '7777'.");
     }
+  }
+
+  // Frontend Player Exit / Logout & Account Switch Handler
+  function handlePlayerLogout() {
+    window.slotAudio.playButtonClick();
+    const currentName = player.name || 'Current Player';
+    if (!confirm(`Do you want to log out of "${currentName}" and switch account?`)) {
+      return;
+    }
+
+    // 1. Stop auto spin
+    if (autoSpin) {
+      toggleAutoSpin(false);
+    }
+
+    // 2. Clear storage & reset player state
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {
+      console.warn("Could not clear localStorage:", e);
+    }
+
+    player = {
+      name: '',
+      credits: 0,
+      bet: 5,
+      totalEarned: 0,
+      spinsCount: 0,
+      highestWin: 0,
+      sessionCode: '',
+      termsAccepted: false
+    };
+
+    // 3. Reset inputs
+    pendingPlayerName = '';
+    playerNameInput.value = '';
+    playCodeInput.value = '';
+    termsAgreeCheck.checked = true;
+
+    // 4. Update HUD
+    updateHUD();
+    showControlToast("LOGGED OUT — SWITCH ACCOUNT");
+
+    // 5. Open Login Modal Step 1
+    openPlayerModal(true);
   }
 
   function handleClaimRefill() {
@@ -1018,10 +1071,7 @@
       modalStep2.style.display = 'none';
       playerNameInput.focus();
     });
-    btnSwitchPlayer.addEventListener('click', () => {
-      window.slotAudio.playButtonClick();
-      openPlayerModal(false);
-    });
+    btnSwitchPlayer.addEventListener('click', handlePlayerLogout);
     btnRefill.addEventListener('click', handleClaimRefill);
 
     // Leaderboard Modal Handlers

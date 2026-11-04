@@ -471,7 +471,54 @@
 
       if (!this.isConnected) await this.init();
 
-      // If connected to Supabase, call PostgreSQL RPC function
+      // 1. Check if user already exists and this code is their active session code (Returning User Login)
+      if (this.client) {
+        try {
+          const { data: existingPlayer } = await this.client
+            .from('players')
+            .select('*')
+            .ilike('username', cleanUsername)
+            .maybeSingle();
+
+          if (existingPlayer && existingPlayer.session_code === formattedCode) {
+            return {
+              success: true,
+              message: "Welcome back! Session restored.",
+              credits: existingPlayer.credits,
+              creditsGranted: 0,
+              username: existingPlayer.username,
+              totalEarned: existingPlayer.total_earned,
+              highestWin: existingPlayer.highest_win,
+              spinsCount: existingPlayer.total_spins,
+              isReturning: true
+            };
+          }
+        } catch (err) {
+          console.warn("[Supabase] Check returning player error:", err.message);
+        }
+      } else {
+        try {
+          const rows = await this.restGet(`players?username=ilike.${encodeURIComponent(cleanUsername)}`);
+          if (rows && rows.length > 0 && rows[0].session_code === formattedCode) {
+            const p = rows[0];
+            return {
+              success: true,
+              message: "Welcome back! Session restored.",
+              credits: p.credits,
+              creditsGranted: 0,
+              username: p.username,
+              totalEarned: p.total_earned,
+              highestWin: p.highest_win,
+              spinsCount: p.total_spins,
+              isReturning: true
+            };
+          }
+        } catch (e) {
+          // continue
+        }
+      }
+
+      // 2. If connected to Supabase, call PostgreSQL RPC function to redeem code
       if (this.client) {
         try {
           const { data, error } = await this.client.rpc('redeem_play_code', {
