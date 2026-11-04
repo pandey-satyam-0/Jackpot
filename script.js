@@ -44,7 +44,8 @@
   const playerTotalWon = document.getElementById('player-total-won');
   const playerHighWin = document.getElementById('player-high-win');
   const btnSwitchPlayer = document.getElementById('btn-switch-player');
-  const btnRefill = document.getElementById('btn-refill');
+  const sessionTimerEl = document.getElementById('session-timer');
+  const sessionTimerBadge = document.getElementById('session-timer-badge');
 
   const playerModal = document.getElementById('player-modal');
   const playerForm = document.getElementById('player-form');
@@ -131,12 +132,6 @@
     if (sessionCodeEl) {
       sessionCodeEl.textContent = player.sessionCode || '----';
     }
-
-    if (player.credits < 1) {
-      btnRefill.classList.add('refill-pulse');
-    } else {
-      btnRefill.classList.remove('refill-pulse');
-    }
   }
 
   let toastTimer = null;
@@ -186,6 +181,22 @@
       window.supabaseManager.onLeaderboardUpdate(() => {
         if (leaderboardModal.classList.contains('active')) {
           renderLeaderboard();
+        }
+      });
+
+      // Realtime Live Player updates (e.g. Admin Refilled Credits live from Admin Panel!)
+      window.supabaseManager.onPlayerSync(updatedRow => {
+        if (updatedRow && player.name && updatedRow.username && updatedRow.username.toLowerCase() === player.name.toLowerCase()) {
+          const newCreds = Number(updatedRow.credits) || 0;
+          const diff = newCreds - player.credits;
+          player.credits = newCreds;
+          savePlayerData();
+          updateHUD();
+          if (diff > 0) {
+            window.slotAudio.playSmallWin();
+            spawnCoins(25);
+            showWinBanner(`ADMIN REFILL!`, `+${diff.toLocaleString()} CREDITS LOADED LIVE`);
+          }
         }
       });
 
@@ -305,6 +316,100 @@
     setTimeout(() => playCodeInput.focus(), 100);
   }
 
+  // ================= 4. SESSION EXPIRATION & INACTIVITY ENGINE =================
+  const SESSION_DURATION_SECONDS = 15 * 60; // 15 Minutes session lifetime
+  const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000; // 5 Minutes idle timeout
+  let sessionSecondsRemaining = SESSION_DURATION_SECONDS;
+  let sessionTimerInterval = null;
+  let lastActivityTimestamp = Date.now();
+
+  function startSessionTimer() {
+    stopSessionTimer();
+    sessionSecondsRemaining = SESSION_DURATION_SECONDS;
+    lastActivityTimestamp = Date.now();
+    updateSessionTimerUI();
+
+    sessionTimerInterval = setInterval(() => {
+      sessionSecondsRemaining--;
+      updateSessionTimerUI();
+
+      // Check inactivity
+      if (Date.now() - lastActivityTimestamp > INACTIVITY_TIMEOUT_MS) {
+        expireSession("Session timed out due to 5 minutes of inactivity. Please re-login with your Auth Code.");
+        return;
+      }
+
+      // Check time expiry
+      if (sessionSecondsRemaining <= 0) {
+        expireSession("Session expired! Your 15-minute game playtime has completed. Please re-login with your Auth Code.");
+      }
+    }, 1000);
+  }
+
+  function stopSessionTimer() {
+    if (sessionTimerInterval) {
+      clearInterval(sessionTimerInterval);
+      sessionTimerInterval = null;
+    }
+  }
+
+  function resetActivityTimer() {
+    lastActivityTimestamp = Date.now();
+  }
+
+  function updateSessionTimerUI() {
+    if (!sessionTimerEl) return;
+    const mins = Math.floor(Math.max(0, sessionSecondsRemaining) / 60);
+    const secs = Math.max(0, sessionSecondsRemaining) % 60;
+    sessionTimerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+    if (sessionTimerBadge) {
+      if (sessionSecondsRemaining <= 120 && sessionSecondsRemaining > 0) {
+        sessionTimerBadge.classList.add('warning');
+      } else {
+        sessionTimerBadge.classList.remove('warning');
+      }
+    }
+  }
+
+  function expireSession(reason) {
+    stopSessionTimer();
+    if (autoSpin) {
+      toggleAutoSpin(false);
+    }
+
+    const expiredPlayerName = player.name;
+    const expiredCode = player.sessionCode;
+
+    // Mark player session expired in Supabase if online
+    if (window.supabaseManager && window.supabaseManager.isConnected && expiredPlayerName) {
+      try {
+        window.supabaseManager.syncPlayer({ ...player, session_status: 'expired' });
+      } catch (e) {
+        console.warn("Could not sync session expiry:", e);
+      }
+    }
+
+    // Reset active session
+    player.sessionCode = '';
+    player.termsAccepted = false;
+    savePlayerData();
+    updateHUD();
+
+    window.slotAudio.playLeverPull();
+    showWinBanner("SESSION EXPIRED", "ENTER AUTH CODE TO CONTINUE");
+
+    setTimeout(() => {
+      // Pre-fill name and code so user can easily re-authenticate with their admin authcode
+      playerNameInput.value = expiredPlayerName || '';
+      playCodeInput.value = expiredCode || '';
+      openPlayerModal(true);
+      if (reason) {
+        showControlToast(reason);
+      }
+    }, 1600);
+  }
+
   // Step 2: 4-Digit Play X Code Validation & Session Activation
   async function handleStep2Submit(e) {
     if (e) e.preventDefault();
@@ -334,6 +439,9 @@
       updateHUD();
       closePlayerModal();
 
+      // Start 15-minute Session Timer
+      startSessionTimer();
+
       window.slotAudio.playSmallWin();
       spawnCoins(35);
 
@@ -361,7 +469,8 @@
       return;
     }
 
-    // 1. Stop auto spin
+    // 1. Stop timer & auto spin
+    stopSessionTimer();
     if (autoSpin) {
       toggleAutoSpin(false);
     }
@@ -396,17 +505,6 @@
 
     // 5. Open Login Modal Step 1
     openPlayerModal(true);
-  }
-
-  function handleClaimRefill() {
-    window.slotAudio.playButtonClick();
-    const bonus = 500;
-    player.credits += bonus;
-    savePlayerData();
-    updateHUD();
-    window.slotAudio.playSmallWin();
-    spawnCoins(25);
-    showWinBanner("+500 RELOAD BONUS!", `NEW BALANCE: ${player.credits.toLocaleString()}`);
   }
 
   // ================= 5. REEL CLASS & MATHEMATICAL PHYSICS =================
@@ -637,6 +735,8 @@
   async function performSpin() {
     if (isSpinning) return;
 
+    resetActivityTimer();
+
     if (!player.name || !player.sessionCode) {
       openPlayerModal(true);
       return;
@@ -644,9 +744,11 @@
 
     if (player.credits < player.bet) {
       if (player.credits <= 0) {
-        showWinBanner("OUT OF CREDITS!", "CLICK +500 REFILL TO PLAY");
-        btnRefill.classList.add('refill-pulse');
+        showWinBanner("OUT OF CREDITS!", "ASK ADMIN TO RECHARGE ACCOUNT");
         toggleAutoSpin(false);
+        setTimeout(() => {
+          expireSession("Credits depleted! Ask Admin to recharge your account from the Admin Panel.");
+        }, 2200);
         return;
       } else {
         player.bet = Math.max(1, player.credits);
@@ -789,8 +891,8 @@
             performSpin();
           } else {
             toggleAutoSpin(false);
-            btnRefill.classList.add('refill-pulse');
-            showWinBanner("OUT OF CREDITS!", "CLICK +500 REFILL");
+            showWinBanner("OUT OF CREDITS!", "ASK ADMIN TO RECHARGE ACCOUNT");
+            expireSession("Credits depleted! Ask Admin to recharge your balance.");
           }
         }
       }, isGrandJackpot ? 4000 : 1300);
@@ -983,6 +1085,7 @@
   function setupEvents() {
     // Bet -5 Button
     btnBetDown.addEventListener('click', () => {
+      resetActivityTimer();
       window.slotAudio.playButtonClick();
       if (player.bet > 5) {
         player.bet = Math.max(5, player.bet - 5);
@@ -998,6 +1101,7 @@
 
     // Bet +5 Button
     btnBetUp.addEventListener('click', () => {
+      resetActivityTimer();
       window.slotAudio.playButtonClick();
       if (player.bet === 1) {
         player.bet = 5;
@@ -1012,6 +1116,7 @@
 
     // Max Bet Button
     btnMaxBet.addEventListener('click', () => {
+      resetActivityTimer();
       window.slotAudio.playButtonClick();
       const maxAllowed = Math.min(player.credits, 500);
       player.bet = maxAllowed > 0 ? maxAllowed : 1;
@@ -1022,6 +1127,7 @@
 
     // Auto: OFF / ON Button
     btnAutoSpin.addEventListener('click', () => {
+      resetActivityTimer();
       window.slotAudio.playButtonClick();
       toggleAutoSpin();
     });
@@ -1072,7 +1178,6 @@
       playerNameInput.focus();
     });
     btnSwitchPlayer.addEventListener('click', handlePlayerLogout);
-    btnRefill.addEventListener('click', handleClaimRefill);
 
     // Leaderboard Modal Handlers
     btnLeaderboard.addEventListener('click', () => {
@@ -1103,6 +1208,7 @@
     if (!player.name || !player.sessionCode) {
       setTimeout(() => openPlayerModal(true), 400);
     } else {
+      startSessionTimer();
       showControlToast(`WELCOME BACK, ${player.name.toUpperCase()}!`);
     }
   });

@@ -942,16 +942,30 @@ output#output-display {
   transform: translateY(-1px);
 }
 
-.btn-sm.refill-btn {
-  background: linear-gradient(180deg, #166534 0%, #14532d 100%);
-  border-color: #22c55e;
-  color: #86efac;
+.session-timer-badge {
+  background: rgba(22, 17, 9, 0.92);
+  border: 1px solid #caa03a;
+  color: #ffd700;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: clamp(9.5px, 1.3vh, 11px);
+  font-weight: 800;
+  padding: clamp(3px, 0.45vh, 5px) clamp(6px, 1vw, 9px);
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
 }
 
-.btn-sm.refill-btn:hover {
-  background: linear-gradient(180deg, #15803d 0%, #166534 100%);
-  border-color: #4ade80;
-  color: #ffffff;
+.session-timer-badge.warning {
+  border-color: #ef4444;
+  color: #f87171;
+  animation: timerWarning 1s infinite alternate;
+}
+@keyframes timerWarning {
+  0% { transform: scale(1); box-shadow: 0 0 4px rgba(239, 68, 68, 0.6); }
+  100% { transform: scale(1.05); box-shadow: 0 0 12px rgba(239, 68, 68, 0.9); }
 }
 
 .btn-sm.logout-btn {
@@ -966,13 +980,6 @@ output#output-display {
   color: #ffffff;
   box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
 }
-
-.refill-pulse {
-  animation: refillGlow 1s infinite alternate;
-}
-@keyframes refillGlow {
-  0% { box-shadow: 0 0 4px #22c55e; transform: scale(1); }
-  100% { box-shadow: 0 0 14px #4ade80; transform: scale(1.06); }
 }
 
 /* ================= 7. WELCOME & USER ENTRY MODAL ================= */

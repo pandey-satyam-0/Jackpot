@@ -11,7 +11,8 @@
       this.isConnected = false;
       this.subscribers = {
         liveWins: [],
-        leaderboard: []
+        leaderboard: [],
+        playerSync: []
       };
       this.channels = {
         liveWins: null,
@@ -774,14 +775,17 @@
           )
           .subscribe();
 
-        // 2. Subscribe to Leaderboard Updates
+        // 2. Subscribe to Leaderboard & Live Player Updates (Admin Refills)
         this.channels.leaderboard = this.client
           .channel('realtime:players-leaderboard')
           .on(
             'postgres_changes',
             { event: '*', schema: 'public', table: 'players' },
-            () => {
+            (payload) => {
               this.subscribers.leaderboard.forEach(fn => fn());
+              if (payload && payload.new && (payload.eventType === 'UPDATE' || payload.eventType === 'INSERT')) {
+                this.subscribers.playerSync.forEach(fn => fn(payload.new));
+              }
             }
           )
           .subscribe();
@@ -796,6 +800,10 @@
 
     onLeaderboardUpdate(callback) {
       this.subscribers.leaderboard.push(callback);
+    }
+
+    onPlayerSync(callback) {
+      this.subscribers.playerSync.push(callback);
     }
   }
 
