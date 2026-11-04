@@ -1,19 +1,24 @@
 {
-  "name": "golden-vegas-jackpot",
-  "version": "1.0.0",
-  "description": "Golden Vegas Jackpot Slot Machine with Live Supabase Database & Realtime Multiplayer",
-  "main": "index.html",
+  "name": "golden-vegas-jackpot-react",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
   "scripts": {
-    "start": "npx serve ."
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
   },
-  "keywords": [
-    "jackpot",
-    "slot-machine",
-    "supabase",
-    "realtime",
-    "casino-game",
-    "web-audio"
-  ],
-  "author": "Antigravity Pair Programming",
-  "license": "MIT"
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.29.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
+  }
 }

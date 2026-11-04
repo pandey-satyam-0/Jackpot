@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Jackpot Casino 777 | Vegas Golden Slots & Live Multiplayer</title>
+  <meta name="description" content="Experience Vegas Golden 777 Slots with live real-time leaderboards, verified 4-digit Play X access codes, and instant casino payouts!">
+  <meta name="theme-color" content="#d49a24">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Jackpot 777">
+
+  <!-- Favicons and App Icons -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="alternate icon" type="image/png" href="assets/favicon.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Casino Lighting & Sunburst Background -->
+  <div class="casino-bg"></div>
+
+  <!-- Particle / Coin Shower Canvas -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Big Win Floating Toast Banner -->
+  <div id="win-banner" class="win-banner-toast">
+    <div class="win-banner-title" id="win-banner-title">JACKPOT!</div>
+    <div class="win-banner-subtitle" id="win-banner-sub">+5000 COINS</div>
+  </div>
+
+  <!-- Player Login & Registration Modal (Separated Flows with Username & Legal Name) -->
+  <div class="modal-backdrop" id="player-modal">
+    <div class="modal-card gold-bezel compliance-card">
+      
+      <!-- Top Tab Switcher: LOGIN vs REGISTER -->
+      <div class="auth-tabs-nav">
+        <button type="button" class="auth-tab-btn active" id="tab-btn-login">
+          <span>🔑 PLAYER LOGIN</span>
+        </button>
+        <button type="button" class="auth-tab-btn" id="tab-btn-register">
+          <span>📝 NEW REGISTRATION</span>
+        </button>
+      </div>
+
+      <!-- VIEW 1: SEPARATED PLAYER LOGIN SCREEN -->
+      <div id="view-auth-login" class="auth-view active">
+        <div class="modal-crown">👑</div>
+        <h2 class="modal-title">PLAYER LOGIN</h2>
+        <p class="modal-subtitle">Enter your Username &amp; 4-Digit Play X Code provided by Admin</p>
+        
+        <form id="auth-login-form" class="modal-form" onsubmit="event.preventDefault();">
+          <div class="input-wrap">
+            <label for="login-username-input">USERNAME / PLAYER HANDLE</label>
+            <input type="text" id="login-username-input" class="modal-input" placeholder="e.g. rahul77" maxlength="32" autocomplete="username" required>
+          </div>
+
+          <div class="code-entry-wrap">
+            <label for="login-code-input">4-DIGIT PLAY X CODE</label>
+            <input type="text" id="login-code-input" class="play-code-input" maxlength="4" placeholder="••••" pattern="[0-9]{4}" autocomplete="off" required>
+          </div>
+
+          <div class="code-hint-box">
+            <span>🔑 Need a code? Ask your Admin or check the <strong>👑 Admin Panel</strong>.</span>
+            <small>Demo Codes for Testing: <strong>7777</strong> (+5,000) or <strong>1234</strong> (+1,000)</small>
+          </div>
+
+          <button type="submit" id="btn-login-submit" class="modal-submit-btn">
+            <span>VALIDATE &amp; START SESSION 🎰</span>
+          </button>
+
+          <div class="auth-switch-prompt">
+            <span>New player?</span>
+            <button type="button" class="modal-link-inline" id="link-goto-register">Create Account &amp; Regulatory Consent →</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- VIEW 2: SEPARATED NEW PLAYER REGISTRATION SCREEN -->
+      <div id="view-auth-register" class="auth-view" style="display: none;">
+        <div class="modal-crown">📜</div>
+        <h2 class="modal-title">NEW REGISTRATION</h2>
+        <p class="modal-subtitle">Indian 18+ Regulatory Compliance &amp; KYC Verification</p>
+        
+        <form id="auth-register-form" class="modal-form" onsubmit="event.preventDefault();">
+          
+          <div class="reg-inputs-row">
+            <div class="input-wrap">
+              <label for="register-legal-name-input">FULL LEGAL NAME (GOVT ID)</label>
+              <input type="text" id="register-legal-name-input" class="modal-input" placeholder="e.g. Rahul Sharma" maxlength="40" autocomplete="name" required>
+              <span class="input-note">Real name for KYC compliance &amp; admin audit</span>
+            </div>
+
+            <div class="input-wrap">
+              <label for="register-username-input">CHOOSE USERNAME (HANDLE)</label>
+              <input type="text" id="register-username-input" class="modal-input" placeholder="e.g. rahul77" maxlength="24" autocomplete="username" required>
+              <span class="input-note">Public handle for HUD, Wins &amp; Leaderboards</span>
+            </div>
+          </div>
+
+          <!-- Deep Indian Market Gaming Legal Terms & Conditions Box -->
+          <div class="terms-disclosure-box">
+            <h4>📜 TERMS &amp; CONDITIONS &amp; REGULATORY COMPLIANCE DISCLOSURE (INDIA):</h4>
+            <div class="terms-scroll-area">
+              <p><strong>1. Age Restriction (Strictly 18+ Only):</strong> Access to this gaming platform is strictly restricted to persons who are 18 years of age or older. By registering, you solemnly affirm that you have attained legal majority under the Indian Majority Act, 1875.</p>
+              
+              <p><strong>2. Territorial Jurisdiction &amp; State Disclaimers:</strong> In accordance with the Public Gambling Act, 1867 and state gaming enactments, this platform adheres to all applicable central and state laws. Access to real-stake or token-based games is strictly VOID and prohibited for residents of restricted Indian states, including Assam, Odisha, Telangana, Andhra Pradesh, Nagaland, and Sikkim.</p>
+              
+              <p><strong>3. Financial Risk &amp; Responsible Gaming Advisory:</strong> Warning: Participation in digital slot games involves financial risk and may lead to habit-forming tendencies. Users are advised to exercise strict fiscal discipline, play strictly within their self-determined entertainment budget, and refrain from chasing losses.</p>
+              
+              <p><strong>4. Certified RNG &amp; Anti-Fraud Guarantee:</strong> All reel combinations, shuffles, and jackpot occurrences are determined by cryptographically certified server-side Random Number Generation (RNG). The use of automated scripts, bot software, syndicates, multiple accounts, or exploiting network latencies constitutes fraud and will lead to instant account termination.</p>
+              
+              <p><strong>5. Session Authorization via 4-Digit "Play X Code":</strong> In accordance with administrative kiosk and session control standards, every gameplay session requires valid authorization through a single-use 4-digit Play X Code generated exclusively by authorized gaming administrators.</p>
+              
+              <p><strong>6. Taxation Compliance (TDS Section 194BA):</strong> All prize distributions and net winnings comply with the Indian Income Tax Act, 1961, including applicable TDS deductions under Section 194BA.</p>
+            </div>
+          </div>
+          
+          <!-- Pre-checked agreement checkbox as requested -->
+          <label class="compliance-checkbox-label">
+            <input type="checkbox" id="register-terms-agree" checked required>
+            <span>I confirm I am 18+ years of age, residing in an eligible Indian state, and fully accept all Indian Gaming Regulations, Disclaimers, and Terms.</span>
+          </label>
+
+          <button type="submit" id="btn-register-submit" class="modal-submit-btn">
+            <span>REGISTER ACCOUNT &amp; REQUEST CODE →</span>
+          </button>
+
+          <div class="auth-switch-prompt">
+            <span>Already registered?</span>
+            <button type="button" class="modal-link-inline" id="link-goto-login">← Back to Login with Auth Code</button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="game-layout">
+
+    <!-- Floor Light Spill -->
+    <div class="floor-glow"></div>
+
+    <!-- Live Realtime Win Broadcast Ticker -->
+    <div class="live-ticker-bar" id="live-ticker-bar">
+      <div class="ticker-badge"><span class="ticker-pulse"></span> LIVE CASINO</div>
+      <div class="ticker-track">
+        <span id="ticker-msg">🔥 Welcome to Vegas Jackpot! Spin and hit 7-7-7 for the Grand Progressive Jackpot!</span>
+      </div>
+    </div>
+
+    <!-- VIP Player Bar (Name, Career Won, Actions) -->
+    <div class="player-bar" id="player-bar">
+      <div class="player-bar-main">
+        <div class="player-info">
+          <span class="player-chip">🎰</span>
+          <div class="player-meta">
+            <span class="player-label">ACTIVE PLAYER</span>
+            <span class="player-name" id="player-name-display">Guest Player</span>
+          </div>
+        </div>
+
+        <div class="player-actions">
+          <span class="session-timer-badge" id="session-timer-badge" title="Session Playtime Countdown">⏳ <span id="session-timer">15:00</span></span>
+          <button class="btn-sm" id="btn-leaderboard" title="View Live Global Leaderboard">🏆 Ranks</button>
+          <button class="btn-sm logout-btn" id="btn-switch-player" title="Exit / Logout current account & switch player">🚪 Logout</button>
+        </div>
+      </div>
+
+      <div class="player-stats-strip">
+        <div class="stat-badge">
+          <span class="stat-label">TOTAL WON</span>
+          <span class="stat-val" id="player-total-won">0</span>
+        </div>
+        <div class="stat-badge">
+          <span class="stat-label">HIGH WIN</span>
+          <span class="stat-val" id="player-high-win">0</span>
+        </div>
+        <div class="stat-badge">
+          <span class="stat-label">PLAY X CODE</span>
+          <span class="stat-val code-val" id="player-session-code">----</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- The Slot Machine Cabinet Stage -->
+    <div class="machine-stage">
+      
+      <div class="cabinet" id="slot-cabinet">
+        
+        <!-- TOP MODULE: Golden Jackpot Header -->
+        <header class="cabinet-header gold-bezel">
+          <div class="jackpot-marquee">
+            <span class="jackpot-text">JACKPOT</span>
+          </div>
+        </header>
+
+        <!-- CENTER MODULE: Reel Display Window + Payline -->
+        <main class="cabinet-body gold-bezel">
+          
+          <!-- Payline Red Arrow Pointers -->
+          <div class="payline-pointer left" title="Payline Target"></div>
+          <div class="payline-pointer right" title="Payline Target"></div>
+
+          <!-- Reel Window -->
+          <div class="reel-window" id="reel-window">
+            <div class="payline-guide"></div>
+            <div class="reel-gloss"></div>
+
+            <!-- Reel 1 -->
+            <div class="reel-track-column" data-reel-index="0" title="Reel 1">
+              <div class="reel-strip" id="reel-0"></div>
+            </div>
+
+            <!-- Reel 2 -->
+            <div class="reel-track-column" data-reel-index="1" title="Reel 2">
+              <div class="reel-strip" id="reel-1"></div>
+            </div>
+
+            <!-- Reel 3 -->
+            <div class="reel-track-column" data-reel-index="2" title="Reel 3">
+              <div class="reel-strip" id="reel-2"></div>
+            </div>
+          </div>
+
+        </main>
+
+        <!-- Mechanical Lever Mounted on the Right -->
+        <div class="slot-lever" id="slot-lever" title="Pull Lever to Spin">
+          <div class="lever-mount">
+            <div class="lever-pivot-screw"></div>
+          </div>
+          <div class="lever-arm-wrap" id="lever-arm">
+            <div class="lever-shaft"></div>
+            <div class="lever-knob"></div>
+          </div>
+        </div>
+
+        <!-- BOTTOM MODULE: Control Deck & Big SPIN Button -->
+        <footer class="cabinet-footer gold-bezel">
+          <div class="spin-button-container">
+            <button class="spin-button" id="spin-btn" type="button" aria-label="Spin the Reels">
+              <span>SPIN</span>
+            </button>
+          </div>
+        </footer>
+
+      </div>
+
+    </div>
+
+    <!-- Live Snap Output Display (incorporating user's output concept) -->
+    <output id="output-display">
+      Outcome: <span id="out-r0">Lucky 7</span> • <span id="out-r1">Lucky 7</span> • <span id="out-r2">Lucky 7</span>
+    </output>
+
+    <!-- HUD Dashboard (Credits, Bet, Last Win) -->
+    <div class="hud-panel">
+      <div class="hud-item">
+        <span class="hud-label">CREDITS</span>
+        <span class="hud-val" id="credits-val">1000</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">BET</span>
+        <span class="hud-val" id="bet-val">10</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">WIN</span>
+        <span class="hud-val" id="win-val">0</span>
+      </div>
+    </div>
+
+    <!-- Quick Controls Toolbar (Live Player Controls Only) -->
+    <div class="controls-bar">
+      <button class="btn-pill" id="btn-bet-down" title="Decrease Bet">Bet -5</button>
+      <button class="btn-pill" id="btn-bet-up" title="Increase Bet">Bet +5</button>
+      <button class="btn-pill" id="btn-max-bet" title="Max Bet">Max Bet</button>
+      <button class="btn-pill" id="btn-auto-spin" title="Auto Spin">Auto: OFF</button>
+      <button class="btn-pill" id="btn-sound" title="Toggle Sound">Sound: ON</button>
+    </div>
+
+  </div>
+
+  <!-- Live Global Leaderboard Modal -->
+  <div class="modal-backdrop" id="leaderboard-modal">
+    <div class="modal-card gold-bezel leaderboard-card">
+      <div class="modal-crown">🏆</div>
+      <h2 class="modal-title">GLOBAL LEADERBOARD</h2>
+      <p class="modal-subtitle">Top high rollers & biggest jackpot winners worldwide (Live Supabase Realtime)</p>
+      
+      <div class="leaderboard-table-wrap">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>RANK</th>
+              <th>PLAYER</th>
+              <th>HIGHEST WIN</th>
+              <th>TOTAL EARNED</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body">
+            <tr>
+              <td colspan="4" style="text-align:center; padding: 20px; color:#6b4004;">Loading high scores...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions-row">
+        <button type="button" class="btn-sm" id="btn-refresh-leaderboard">🔄 Refresh</button>
+        <button type="button" class="btn-sm" id="btn-close-leaderboard">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="env.js"></script>
+  <script src="supabaseClient.js"></script>
+  <script src="audio.js"></script>
+  <script src="symbols.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
