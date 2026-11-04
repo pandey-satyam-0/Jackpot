@@ -32,7 +32,10 @@ body {
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
   position: relative;
-  padding: 20px 10px;
+  padding: 14px 8px;
+  width: 100%;
+  max-width: 100vw;
+  box-sizing: border-box;
 }
 
 /* Radiant Sunburst and Particle Background matching the uploaded image */
@@ -88,7 +91,12 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
+  width: 100%;
+  max-width: 100vw;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  padding: 0 8px 24px 8px;
 }
 
 /* Slot Machine Stage */
@@ -96,16 +104,22 @@ body {
   position: relative;
   display: flex;
   align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--cabinet-width);
+  box-sizing: border-box;
 }
 
 /* Cabinet Container */
 .cabinet {
   position: relative;
-  width: var(--cabinet-width);
+  width: 100%;
+  max-width: var(--cabinet-width);
   display: flex;
   flex-direction: column;
   gap: 12px;
   filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.85));
+  box-sizing: border-box;
 }
 
 /* --- Common Golden Bezel Styling --- */
@@ -643,15 +657,18 @@ output#output-display {
   transition: box-shadow 0.3s;
 }
 
-/* Quick Control Toolbar matching screenshot with bottom floor glow */
+/* Quick Control Toolbar (Live Player Controls Only) */
 .controls-bar {
   position: relative;
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  padding: 8px 12px 14px 12px;
+  width: 100%;
+  max-width: var(--cabinet-width);
+  padding: 8px 6px 14px 6px;
+  box-sizing: border-box;
 }
 
 /* Bottom warm golden aura matching screenshot */
@@ -659,8 +676,8 @@ output#output-display {
   content: "";
   position: absolute;
   bottom: -4px;
-  left: 25%;
-  right: 25%;
+  left: 20%;
+  right: 20%;
   height: 28px;
   background: radial-gradient(ellipse at center, rgba(255, 215, 60, 0.55) 0%, rgba(245, 183, 46, 0.2) 50%, transparent 75%);
   filter: blur(10px);
@@ -669,17 +686,19 @@ output#output-display {
 }
 
 .btn-pill {
-  background: rgba(22, 17, 9, 0.88);
+  background: rgba(22, 17, 9, 0.92);
   border: 1.5px solid #d49a24;
   color: #f7d58a;
-  padding: 7px 16px;
-  border-radius: 22px;
-  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
   font-weight: 800;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
   box-shadow: 
     0 4px 10px rgba(0, 0, 0, 0.5),
     inset 0 1px 1px rgba(255, 255, 255, 0.15);
@@ -698,16 +717,6 @@ output#output-display {
 .btn-pill:active {
   transform: translateY(1px);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
-}
-
-.btn-pill.cheat-btn {
-  border-color: #ef4444;
-  color: #ff9999;
-}
-.btn-pill.cheat-btn:hover {
-  border-color: #f87171;
-  color: #ffffff;
-  box-shadow: 0 0 14px rgba(239, 68, 68, 0.4);
 }
 
 /* Celebration Overlay (Confetti & Coins Canvas) */
@@ -758,17 +767,25 @@ output#output-display {
 
 /* ================= 6. PLAYER PROFILE & LOCALSTORAGE HUD ================= */
 .player-bar {
-  width: var(--cabinet-width);
-  max-width: 95vw;
-  background: rgba(18, 14, 8, 0.9);
+  width: 100%;
+  max-width: var(--cabinet-width);
+  background: rgba(18, 14, 8, 0.94);
   border: 2px solid #8e5405;
   border-radius: 16px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 14px;
+  flex-direction: column;
+  padding: 10px 14px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(6px);
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.player-bar-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
   gap: 8px;
 }
 
@@ -777,10 +794,11 @@ output#output-display {
   align-items: center;
   gap: 8px;
   min-width: 0;
+  flex: 1;
 }
 
 .player-chip {
-  font-size: 24px;
+  font-size: 22px;
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
   flex-shrink: 0;
 }
@@ -788,14 +806,15 @@ output#output-display {
 .player-meta {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   overflow: hidden;
 }
 
 .player-label {
-  font-size: 10px;
+  font-size: 9.5px;
   color: #caa03a;
   letter-spacing: 1px;
-  font-weight: bold;
+  font-weight: 800;
 }
 
 .player-name {
@@ -806,45 +825,60 @@ output#output-display {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 120px;
+  max-width: 150px;
 }
 
-.player-stats {
+.player-actions {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 6px;
   flex-shrink: 0;
+}
+
+.player-stats-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  background: rgba(10, 7, 3, 0.65);
+  border: 1px solid rgba(202, 160, 58, 0.35);
+  border-radius: 10px;
+  padding: 6px 10px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .stat-badge {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .stat-label {
   font-size: 9px;
-  color: #caa03a;
+  color: #d1a84f;
   letter-spacing: 0.5px;
-  font-weight: bold;
+  font-weight: 800;
 }
 
 .stat-val {
-  font-family: 'Courier New', Courier, monospace;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   font-size: 14px;
   font-weight: 900;
   color: #ffd700;
-  text-shadow: 0 0 6px rgba(255, 215, 0, 0.4);
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
 }
 
-.player-actions {
-  display: flex;
-  gap: 6px;
-  flex-shrink: 0;
+.stat-val.code-val {
+  color: #38ef7d;
+  font-family: monospace;
+  letter-spacing: 1.5px;
 }
 
 .btn-sm {
-  padding: 5px 10px;
-  font-size: 11px;
+  padding: 5px 11px;
+  font-size: 11.5px;
   font-weight: bold;
   border-radius: 12px;
   background: linear-gradient(180deg, #372a15 0%, #1a1205 100%);
@@ -852,6 +886,7 @@ output#output-display {
   border: 1px solid #8e5405;
   cursor: pointer;
   transition: all 0.15s;
+  white-space: nowrap;
 }
 
 .btn-sm:hover {
@@ -1184,10 +1219,10 @@ output#output-display {
   color: #991b1b;
 }
 
-/* ================= 8. LIVE TICKER, LEADERBOARD & CLOUD MODALS ================= */
+/* ================= 8. LIVE TICKER & LEADERBOARD MODALS ================= */
 .live-ticker-bar {
-  width: var(--cabinet-width);
-  max-width: 95vw;
+  width: 100%;
+  max-width: var(--cabinet-width);
   background: rgba(14, 10, 5, 0.94);
   border: 1.5px solid #a1680d;
   border-radius: 12px;
@@ -1198,6 +1233,7 @@ output#output-display {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
   font-size: 12px;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .ticker-badge {
@@ -1206,11 +1242,11 @@ output#output-display {
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 1px;
-  padding: 2px 7px;
+  padding: 3px 8px;
   border-radius: 8px;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   flex-shrink: 0;
   border: 1px solid #dc2626;
 }
@@ -1229,6 +1265,7 @@ output#output-display {
 
 .ticker-track {
   flex: 1;
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
 }
@@ -1243,35 +1280,6 @@ output#output-display {
 @keyframes tickerSlide {
   0% { transform: translateX(10%); }
   100% { transform: translateX(-100%); }
-}
-
-.ticker-cloud-status {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  color: #c99a38;
-  flex-shrink: 0;
-  cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
-}
-.ticker-cloud-status:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-}
-
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #6b7280;
-  box-shadow: 0 0 4px #000;
-}
-.status-dot.online {
-  background: #22c55e;
-  box-shadow: 0 0 8px #22c55e;
 }
 
 /* Leaderboard Modal Table */
@@ -1324,93 +1332,76 @@ output#output-display {
 
 .modal-actions-row {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 10px;
 }
 
-/* Cloud DB Config Card */
-.cloud-card {
-  max-width: 440px;
-}
-
-.cloud-status-box {
-  background: rgba(43, 23, 4, 0.08);
-  border: 1.5px solid #caa03a;
-  border-radius: 12px;
-  padding: 12px 14px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-  text-align: left;
-}
-
-.status-indicator-lg {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #9ca3af;
-  flex-shrink: 0;
-  box-shadow: 0 0 6px rgba(0,0,0,0.3);
-}
-.status-indicator-lg.online {
-  background: #22c55e;
-  box-shadow: 0 0 10px #22c55e;
-}
-
-.status-details {
-  display: flex;
-  flex-direction: column;
-}
-.status-details strong {
-  font-size: 13px;
-  color: #3b1902;
-}
-.status-details span {
-  font-size: 11px;
-  color: #633303;
-}
-
-.setup-hint {
-  font-size: 11px;
-  color: #4a2704;
-  background: #fff8dc;
-  border-left: 3px solid #caa03a;
-  padding: 8px 10px;
-  border-radius: 4px;
-  text-align: left;
-  line-height: 1.4;
-}
-
-.setup-hint code {
-  font-weight: bold;
-  color: #b91c1c;
-}
-
-.modal-btn-row {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
 /* Responsive adjustments */
-@media (max-width: 520px) {
+@media (max-width: 540px) {
   :root {
-    --cabinet-width: 320px;
-    --reel-height: 180px;
-    --symbol-size: 60px;
+    --cabinet-width: min(440px, calc(100vw - 32px));
   }
-  .player-bar {
+  .slot-lever {
+    right: -36px;
+    transform: scale(0.85);
+    transform-origin: left center;
+  }
+}
+
+@media (max-width: 460px) {
+  :root {
+    --cabinet-width: calc(100vw - 16px);
+    --reel-height: 190px;
+    --symbol-size: 62px;
+  }
+  .player-bar-main {
     flex-wrap: wrap;
-    gap: 10px;
-    padding: 8px 10px;
+    justify-content: center;
   }
-  .player-stats {
-    display: none; /* Keep clean on small mobile */
+  .player-info {
+    justify-content: center;
+    width: 100%;
+  }
+  .player-actions {
+    justify-content: center;
+    width: 100%;
+  }
+  .player-stats-strip {
+    padding: 5px 6px;
+    gap: 4px;
+  }
+  .stat-label {
+    font-size: 8.5px;
+  }
+  .stat-val {
+    font-size: 13px;
+  }
+  .controls-bar {
+    gap: 6px;
+    padding: 6px 4px 12px 4px;
+  }
+  .btn-pill {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+  .slot-lever {
+    right: -24px;
+    transform: scale(0.72);
+    transform-origin: left center;
   }
   .jackpot-text {
-    font-size: 28px;
+    font-size: 30px;
     letter-spacing: 2px;
+  }
+}
+
+@media (max-width: 380px) {
+  :root {
+    --reel-height: 170px;
+    --symbol-size: 54px;
+  }
+  .slot-lever {
+    display: none; /* Hide side lever on ultra-narrow phones so SPIN button has full screen width */
   }
   .spin-button-container {
     width: 170px;
@@ -1419,16 +1410,8 @@ output#output-display {
   .spin-button span {
     font-size: 20px;
   }
-  .slot-lever {
-    right: -42px;
-    width: 42px;
-  }
-  .lever-mount {
-    width: 24px;
-    height: 50px;
-  }
   .symbol-svg {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
   }
 }

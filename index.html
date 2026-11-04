@@ -102,25 +102,29 @@
     <div class="live-ticker-bar" id="live-ticker-bar">
       <div class="ticker-badge"><span class="ticker-pulse"></span> LIVE CASINO</div>
       <div class="ticker-track">
-        <span id="ticker-msg">✨ Welcome to Vegas Jackpot! Connect Supabase to enable Live Global Leaderboard & Win Tickers.</span>
-      </div>
-      <div class="ticker-cloud-status" id="cloud-status-badge" title="Click to configure Supabase Live DB">
-        <span class="status-dot" id="status-indicator"></span> 
-        <span id="cloud-status-text">Offline</span>
+        <span id="ticker-msg">🔥 Welcome to Vegas Jackpot! Spin and hit 7-7-7 for the Grand Progressive Jackpot!</span>
       </div>
     </div>
 
     <!-- VIP Player Bar (Name, Career Won, Actions) -->
     <div class="player-bar" id="player-bar">
-      <div class="player-info">
-        <span class="player-chip">🎰</span>
-        <div class="player-meta">
-          <span class="player-label">ACTIVE PLAYER</span>
-          <span class="player-name" id="player-name-display">Guest Player</span>
+      <div class="player-bar-main">
+        <div class="player-info">
+          <span class="player-chip">🎰</span>
+          <div class="player-meta">
+            <span class="player-label">ACTIVE PLAYER</span>
+            <span class="player-name" id="player-name-display">Guest Player</span>
+          </div>
+        </div>
+
+        <div class="player-actions">
+          <button class="btn-sm" id="btn-leaderboard" title="View Live Global Leaderboard">🏆 Ranks</button>
+          <button class="btn-sm" id="btn-switch-player" title="Change or Switch Player Name">✏️ Name</button>
+          <button class="btn-sm refill-btn" id="btn-refill" title="Claim +500 Free Credits">+500 Refill</button>
         </div>
       </div>
 
-      <div class="player-stats">
+      <div class="player-stats-strip">
         <div class="stat-badge">
           <span class="stat-label">TOTAL WON</span>
           <span class="stat-val" id="player-total-won">0</span>
@@ -131,16 +135,8 @@
         </div>
         <div class="stat-badge">
           <span class="stat-label">PLAY X CODE</span>
-          <span class="stat-val" id="player-session-code" style="color:#38ef7d">----</span>
+          <span class="stat-val code-val" id="player-session-code">----</span>
         </div>
-      </div>
-
-      <div class="player-actions">
-        <button class="btn-sm" id="btn-leaderboard" title="View Live Global Leaderboard">🏆 Ranks</button>
-        <button class="btn-sm" id="btn-cloud-config" title="Supabase Database Settings">☁️ Cloud DB</button>
-        <a href="admin.html" class="btn-sm" id="btn-admin-panel" target="_blank" title="Open Backend Admin Panel" style="text-decoration:none; color:#facc15; border-color:#eab308; display:inline-flex; align-items:center;">👑 Admin</a>
-        <button class="btn-sm" id="btn-switch-player" title="Change or Switch Player Name">✏️ Name</button>
-        <button class="btn-sm refill-btn" id="btn-refill" title="Claim +500 Free Credits">+500 Refill</button>
       </div>
     </div>
 
@@ -231,14 +227,13 @@
       </div>
     </div>
 
-    <!-- Quick Controls Toolbar (exact match to user screenshot) -->
+    <!-- Quick Controls Toolbar (Live Player Controls Only) -->
     <div class="controls-bar">
       <button class="btn-pill" id="btn-bet-down" title="Decrease Bet">Bet -5</button>
       <button class="btn-pill" id="btn-bet-up" title="Increase Bet">Bet +5</button>
       <button class="btn-pill" id="btn-max-bet" title="Max Bet">Max Bet</button>
       <button class="btn-pill" id="btn-auto-spin" title="Auto Spin">Auto: OFF</button>
       <button class="btn-pill" id="btn-sound" title="Toggle Sound">Sound: ON</button>
-      <button class="btn-pill cheat-btn" id="btn-cheat-jackpot" title="Test Grand 777 Jackpot">⚡ Test 7-7-7</button>
     </div>
 
   </div>
@@ -272,48 +267,6 @@
         <button type="button" class="btn-sm" id="btn-refresh-leaderboard">🔄 Refresh</button>
         <button type="button" class="btn-sm" id="btn-close-leaderboard">Close</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Supabase Cloud Connection Settings Modal -->
-  <div class="modal-backdrop" id="cloud-modal">
-    <div class="modal-card gold-bezel cloud-card">
-      <div class="modal-crown">☁️</div>
-      <h2 class="modal-title">SUPABASE CLOUD DB</h2>
-      <p class="modal-subtitle">Connect your Supabase project to enable live cloud persistence, global high scores, and real-time win broadcasts!</p>
-      
-      <div class="cloud-status-box" id="cloud-status-box">
-        <span class="status-indicator-lg" id="status-lg"></span>
-        <div class="status-details">
-          <strong id="status-title">Status: Disconnected</strong>
-          <span id="status-desc">Currently saving to LocalStorage (Offline Mode).</span>
-        </div>
-      </div>
-
-      <form id="cloud-form" class="modal-form" onsubmit="event.preventDefault();">
-        <div class="input-wrap">
-          <label for="supabase-url-input">SUPABASE PROJECT URL</label>
-          <input type="url" id="supabase-url-input" class="modal-input" placeholder="https://your-project.supabase.co" autocomplete="off">
-        </div>
-
-        <div class="input-wrap">
-          <label for="supabase-key-input">SUPABASE ANON / PUBLIC KEY</label>
-          <input type="text" id="supabase-key-input" class="modal-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." autocomplete="off">
-        </div>
-
-        <div class="setup-hint">
-          💡 You can enter credentials here, or edit the <code>.env</code> / <code>env.js</code> file directly! Run <code>supabase_setup.sql</code> in your Supabase SQL Editor.
-        </div>
-
-        <div class="modal-btn-row">
-          <button type="submit" id="btn-save-cloud" class="modal-submit-btn">
-            <span>SAVE & CONNECT</span>
-          </button>
-          <button type="button" id="btn-clear-cloud" class="btn-pill" style="margin-top:8px;">Disconnect (Use Offline)</button>
-        </div>
-
-        <button type="button" id="btn-close-cloud" class="modal-close-link">Close Window</button>
-      </form>
     </div>
   </div>
 

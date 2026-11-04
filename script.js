@@ -65,26 +65,12 @@
   const btnRefreshLeaderboard = document.getElementById('btn-refresh-leaderboard');
   const btnCloseLeaderboard = document.getElementById('btn-close-leaderboard');
 
-  // DOM Elements - Cloud DB Config Modal
-  const btnCloudConfig = document.getElementById('btn-cloud-config');
-  const cloudModal = document.getElementById('cloud-modal');
-  const cloudForm = document.getElementById('cloud-form');
-  const supabaseUrlInput = document.getElementById('supabase-url-input');
-  const supabaseKeyInput = document.getElementById('supabase-key-input');
-  const btnSaveCloud = document.getElementById('btn-save-cloud');
-  const btnClearCloud = document.getElementById('btn-clear-cloud');
-  const btnCloseCloud = document.getElementById('btn-close-cloud');
-  const statusLg = document.getElementById('status-lg');
-  const statusTitle = document.getElementById('status-title');
-  const statusDesc = document.getElementById('status-desc');
-
   // Control Buttons
   const btnBetDown = document.getElementById('btn-bet-down');
   const btnBetUp = document.getElementById('btn-bet-up');
   const btnMaxBet = document.getElementById('btn-max-bet');
   const btnAutoSpin = document.getElementById('btn-auto-spin');
   const btnSound = document.getElementById('btn-sound');
-  const btnCheat = document.getElementById('btn-cheat-jackpot');
 
   // Particle System
   let particles = [];
@@ -203,25 +189,18 @@
         }
       });
 
-      tickerMsg.textContent = `🟢 Connected to Supabase Live DB! Multiplayer sync & leaderboards active.`;
+      tickerMsg.textContent = `🔥 Welcome to Vegas Jackpot! Place your bet and spin for the Grand Jackpot!`;
     } else {
-      updateCloudStatusUI(false, res.message || "Offline Mode (LocalStorage Active)");
+      updateCloudStatusUI(false, res.message || "Offline Mode");
     }
   }
 
   function updateCloudStatusUI(isOnline, statusMessage) {
-    if (isOnline) {
-      statusIndicator.className = 'status-dot online';
-      cloudStatusText.textContent = 'Live Cloud';
-      statusLg.className = 'status-indicator-lg online';
-      statusTitle.textContent = 'Status: Connected 🟢';
-      statusDesc.textContent = statusMessage || 'Connected to live PostgreSQL database.';
-    } else {
-      statusIndicator.className = 'status-dot';
-      cloudStatusText.textContent = 'Offline';
-      statusLg.className = 'status-indicator-lg';
-      statusTitle.textContent = 'Status: Offline Mode ⚪';
-      statusDesc.textContent = statusMessage || 'Saving locally in LocalStorage.';
+    if (statusIndicator) {
+      statusIndicator.className = isOnline ? 'status-dot online' : 'status-dot';
+    }
+    if (cloudStatusText) {
+      cloudStatusText.textContent = isOnline ? 'Live Casino' : 'Offline';
     }
   }
 
@@ -1011,15 +990,6 @@
       }
     });
 
-    // Test 7-7-7 Cheat Button
-    btnCheat.addEventListener('click', () => {
-      window.slotAudio.playButtonClick();
-      if (isSpinning) return;
-      forceJackpotNext = true;
-      showControlToast("⚡ 7-7-7 FORCED!");
-      performSpin();
-    });
-
     // Big Red SPIN Button
     spinBtn.addEventListener('click', () => {
       window.slotAudio.playButtonClick();
@@ -1066,58 +1036,6 @@
     });
     btnCloseLeaderboard.addEventListener('click', () => {
       leaderboardModal.classList.remove('active');
-    });
-
-    // Cloud DB Settings Modal Handlers
-    const openCloudModal = () => {
-      window.slotAudio.playButtonClick();
-      if (window.supabaseManager) {
-        supabaseUrlInput.value = window.supabaseManager.url || '';
-        supabaseKeyInput.value = window.supabaseManager.anonKey || '';
-      }
-      cloudModal.classList.add('active');
-    };
-    btnCloudConfig.addEventListener('click', openCloudModal);
-    cloudStatusBadge.addEventListener('click', openCloudModal);
-
-    cloudForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const url = supabaseUrlInput.value.trim();
-      const key = supabaseKeyInput.value.trim();
-
-      if (!url || !key) {
-        alert("Please enter both the Supabase URL and Anon Key!");
-        return;
-      }
-
-      btnSaveCloud.querySelector('span').textContent = 'CONNECTING...';
-      const res = await window.supabaseManager.saveCredentials(url, key);
-      btnSaveCloud.querySelector('span').textContent = 'SAVE & CONNECT';
-
-      if (res.connected) {
-        updateCloudStatusUI(true, "Connected to Live Supabase DB");
-        cloudModal.classList.remove('active');
-        showWinBanner("SUPABASE CONNECTED!", "LIVE MULTIPLAYER ACTIVE");
-        renderLeaderboard();
-      } else {
-        updateCloudStatusUI(false, res.message || "Connection failed");
-        alert("Could not connect to Supabase: " + (res.message || "Check your credentials and SQL setup!"));
-      }
-    });
-
-    btnClearCloud.addEventListener('click', async () => {
-      if (confirm("Disconnect Supabase and switch back to offline mode?")) {
-        await window.supabaseManager.saveCredentials('', '');
-        supabaseUrlInput.value = '';
-        supabaseKeyInput.value = '';
-        updateCloudStatusUI(false, "Offline Mode (LocalStorage Active)");
-        cloudModal.classList.remove('active');
-        showControlToast("OFFLINE MODE ACTIVE");
-      }
-    });
-
-    btnCloseCloud.addEventListener('click', () => {
-      cloudModal.classList.remove('active');
     });
   }
 
