@@ -18,7 +18,7 @@ export const SneatAdmin: React.FC = () => {
     return sessionStorage.getItem(AUTH_STORAGE_KEY) === 'true';
   });
 
-  // Detect section from URL hash if provided
+  // Detect active section from URL hash or default to overview
   const [activeSection, setActiveSection] = useState<string>(() => {
     const hash = window.location.hash.toLowerCase().replace('#section-', '').replace('#', '');
     if (['codes', 'players', 'spins', 'overview'].includes(hash)) {
@@ -31,13 +31,47 @@ export const SneatAdmin: React.FC = () => {
   const [players, setPlayers] = useState<PlayerRecord[]>([]);
   const [spins, setSpins] = useState<SpinHistoryRecord[]>([]);
   const [isConnected, setIsConnected] = useState<boolean>(supabaseService.isConnected);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
-  // Isolate body styling for pure Sneat admin layout
+  // Dynamically inject official Sneat stylesheets into head while Admin is mounted
   useEffect(() => {
     document.body.classList.add('admin-mode');
     document.body.classList.remove('game-mode');
+    document.documentElement.classList.add('layout-menu-fixed', 'layout-compact');
+    document.documentElement.setAttribute('data-template', 'vertical-menu-template-free');
+    document.documentElement.setAttribute('data-assets-path', '/sneat-assets/');
+
+    // Helper to inject link tag if not already present
+    const injectStylesheet = (id: string, href: string) => {
+      let link = document.getElementById(id) as HTMLLinkElement | null;
+      if (!link) {
+        link = document.createElement('link');
+        link.id = id;
+        link.rel = 'stylesheet';
+        link.href = href;
+        document.head.appendChild(link);
+      }
+    };
+
+    injectStylesheet('sneat-google-fonts', 'https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap');
+    injectStylesheet('sneat-boxicons-css', '/sneat-assets/vendor/fonts/iconify-icons.css');
+    injectStylesheet('sneat-core-css', '/sneat-assets/vendor/css/core.css');
+    injectStylesheet('sneat-demo-css', '/sneat-assets/css/demo.css');
+    injectStylesheet('sneat-page-auth', '/sneat-assets/vendor/css/pages/page-auth.css');
+
     return () => {
       document.body.classList.remove('admin-mode');
+      document.documentElement.classList.remove('layout-menu-fixed', 'layout-compact');
+      document.documentElement.removeAttribute('data-template');
+      document.documentElement.removeAttribute('data-assets-path');
+
+      // Clean up injected stylesheets when leaving admin
+      ['sneat-google-fonts', 'sneat-boxicons-css', 'sneat-core-css', 'sneat-demo-css', 'sneat-page-auth'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.parentNode) {
+          el.parentNode.removeChild(el);
+        }
+      });
     };
   }, []);
 
@@ -61,14 +95,15 @@ export const SneatAdmin: React.FC = () => {
     if (!isAuthenticated) return;
 
     loadAllData();
-    // Auto-poll every 3 seconds for realtime sync
-    const interval = setInterval(loadAllData, 3000);
+    // Realtime polling sync every 3.5s
+    const interval = setInterval(loadAllData, 3500);
     return () => clearInterval(interval);
   }, [isAuthenticated, loadAllData]);
 
   const handleSelectSection = (sec: string) => {
     setActiveSection(sec);
     window.location.hash = `section-${sec}`;
+    setIsMobileMenuOpen(false);
   };
 
   if (!isAuthenticated) {
@@ -93,149 +128,164 @@ export const SneatAdmin: React.FC = () => {
   };
 
   return (
-    <div className="sneat-layout">
-      {/* Sidebar */}
-      <SneatSidebar
-        activeSection={activeSection}
-        readyCodesCount={readyCodesCount}
-        playersCount={players.length}
-        onSelectSection={handleSelectSection}
-      />
-
-      {/* Main Column */}
-      <div className="sneat-main">
-        {/* Top Navbar */}
-        <SneatNavbar
-          isConnected={isConnected}
-          onRefresh={loadAllData}
-          onLogout={handleLogout}
+    <div className={`layout-wrapper layout-content-navbar ${isMobileMenuOpen ? 'layout-menu-expanded' : ''}`}>
+      <div className="layout-container">
+        {/* Official Sneat Sidebar Menu */}
+        <SneatSidebar
+          activeSection={activeSection}
+          readyCodesCount={readyCodesCount}
+          playersCount={players.length}
+          onSelectSection={handleSelectSection}
+          onCloseMobile={() => setIsMobileMenuOpen(false)}
         />
 
-        {/* Content Container */}
-        <main className="sneat-container">
-          {/* Page Header */}
-          <div className="sneat-page-header">
-            <div>
-              <h1 className="sneat-page-title">
-                <span>🛡️</span>
-                <span>Sneat Casino Administration Suite</span>
-              </h1>
-              <p className="sneat-page-subtitle">
-                Official Sneat Design Integration • Live Supabase PostgreSQL Backend • 4-Digit Play X Codes &amp; KYC Verification
-              </p>
-            </div>
-            <div>
-              <a
-                href="/"
-                target="_blank"
-                rel="noreferrer"
-                className="sneat-btn sneat-btn-primary"
-              >
-                🎮 Open Vegas Slot Game ↗
-              </a>
-            </div>
-          </div>
-
-          {/* Quick View Navigation Pill Bar */}
-          <div className="sneat-nav-pills">
-            <button
-              type="button"
-              className={`sneat-nav-pill ${activeSection === 'overview' ? 'active' : ''}`}
-              onClick={() => handleSelectSection('overview')}
-            >
-              📊 All Overview
-            </button>
-            <button
-              type="button"
-              className={`sneat-nav-pill ${activeSection === 'codes' ? 'active' : ''}`}
-              onClick={() => handleSelectSection('codes')}
-            >
-              🔑 4-Digit Play Codes ({readyCodesCount})
-            </button>
-            <button
-              type="button"
-              className={`sneat-nav-pill ${activeSection === 'players' ? 'active' : ''}`}
-              onClick={() => handleSelectSection('players')}
-            >
-              👥 Registered Players ({players.length})
-            </button>
-            <button
-              type="button"
-              className={`sneat-nav-pill ${activeSection === 'spins' ? 'active' : ''}`}
-              onClick={() => handleSelectSection('spins')}
-            >
-              📜 Live Spin Audit ({spins.length})
-            </button>
-          </div>
-
-          {/* Realtime KPI Metrics */}
-          <SneatKpis
-            playersCount={players.length}
-            readyCodesCount={readyCodesCount}
-            totalCredits={totalCirculatingCredits}
-            totalSpins={totalSpinsCount}
+        {/* Layout Page Column */}
+        <div className="layout-page">
+          {/* Official Sneat Detached Navbar */}
+          <SneatNavbar
+            isConnected={isConnected}
+            onToggleMobileMenu={() => setIsMobileMenuOpen(prev => !prev)}
+            onRefresh={loadAllData}
+            onLogout={handleLogout}
           />
 
-          {/* VIEW MODE 1: OVERVIEW (All Sections) */}
-          {activeSection === 'overview' && (
-            <>
-              {/* 4-Digit Code Generator Card */}
-              <CodeGeneratorCard
-                players={players}
-                onCodeCreated={loadAllData}
+          {/* Content Wrapper */}
+          <div className="content-wrapper">
+            <div className="container-xxl flex-grow-1 container-p-y">
+              {/* Quick Section Switcher Pills */}
+              <div className="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+                <div className="nav-align-top">
+                  <ul className="nav nav-pills flex-wrap gap-2">
+                    <li className="nav-item">
+                      <button
+                        type="button"
+                        className={`nav-link ${activeSection === 'overview' ? 'active' : ''}`}
+                        onClick={() => handleSelectSection('overview')}
+                      >
+                        <i className="bx bx-home-smile me-1"></i> All Overview
+                      </button>
+                    </li>
+                    <li className="nav-item">
+                      <button
+                        type="button"
+                        className={`nav-link ${activeSection === 'codes' ? 'active' : ''}`}
+                        onClick={() => handleSelectSection('codes')}
+                      >
+                        <i className="bx bx-key me-1"></i> 4-Digit Play Codes ({readyCodesCount})
+                      </button>
+                    </li>
+                    <li className="nav-item">
+                      <button
+                        type="button"
+                        className={`nav-link ${activeSection === 'players' ? 'active' : ''}`}
+                        onClick={() => handleSelectSection('players')}
+                      >
+                        <i className="bx bx-user me-1"></i> Player Profiles ({players.length})
+                      </button>
+                    </li>
+                    <li className="nav-item">
+                      <button
+                        type="button"
+                        className={`nav-link ${activeSection === 'spins' ? 'active' : ''}`}
+                        onClick={() => handleSelectSection('spins')}
+                      >
+                        <i className="bx bx-history me-1"></i> Live Spin Audit ({spins.length})
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+
+                <div>
+                  <a
+                    href="/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-primary d-inline-flex align-items-center gap-1 shadow-sm"
+                  >
+                    <i className="bx bx-joystick"></i> Open Vegas Slot Game ↗
+                  </a>
+                </div>
+              </div>
+
+              {/* Realtime KPI Metrics & Welcome Banner */}
+              <SneatKpis
+                playersCount={players.length}
+                readyCodesCount={readyCodesCount}
+                totalCredits={totalCirculatingCredits}
+                totalSpins={totalSpinsCount}
+                onOpenCodes={() => handleSelectSection('codes')}
               />
 
-              {/* Active & Historical Codes Table */}
-              <PlayCodesTable
-                codes={codes}
-                onRefresh={loadAllData}
-              />
+              {/* VIEW MODE 1: OVERVIEW (All Sections Combined) */}
+              {activeSection === 'overview' && (
+                <>
+                  {/* 4-Digit Code Generator Card */}
+                  <CodeGeneratorCard
+                    players={players}
+                    onCodeCreated={loadAllData}
+                  />
 
-              {/* Registered Players Management (KYC & Balances) */}
-              <PlayersTable
-                players={players}
-                onRefresh={loadAllData}
-              />
+                  {/* Active & Historical Codes Table */}
+                  <PlayCodesTable
+                    codes={codes}
+                    onRefresh={loadAllData}
+                  />
 
-              {/* Live Realtime Spin Audit Feed */}
-              <SpinAuditTable
-                spins={spins}
-                onRefresh={loadAllData}
-              />
-            </>
-          )}
+                  {/* Registered Players Management (KYC & Balances) */}
+                  <PlayersTable
+                    players={players}
+                    onRefresh={loadAllData}
+                  />
 
-          {/* VIEW MODE 2: 4-DIGIT PLAY CODES */}
-          {activeSection === 'codes' && (
-            <>
-              <CodeGeneratorCard
-                players={players}
-                onCodeCreated={loadAllData}
-              />
-              <PlayCodesTable
-                codes={codes}
-                onRefresh={loadAllData}
-              />
-            </>
-          )}
+                  {/* Live Realtime Spin Audit Feed */}
+                  <SpinAuditTable
+                    spins={spins}
+                    onRefresh={loadAllData}
+                  />
+                </>
+              )}
 
-          {/* VIEW MODE 3: REGISTERED PLAYERS & KYC */}
-          {activeSection === 'players' && (
-            <PlayersTable
-              players={players}
-              onRefresh={loadAllData}
-            />
-          )}
+              {/* VIEW MODE 2: 4-DIGIT PLAY CODES */}
+              {activeSection === 'codes' && (
+                <>
+                  <CodeGeneratorCard
+                    players={players}
+                    onCodeCreated={loadAllData}
+                  />
+                  <PlayCodesTable
+                    codes={codes}
+                    onRefresh={loadAllData}
+                  />
+                </>
+              )}
 
-          {/* VIEW MODE 4: LIVE SPIN AUDIT */}
-          {activeSection === 'spins' && (
-            <SpinAuditTable
-              spins={spins}
-              onRefresh={loadAllData}
-            />
-          )}
-        </main>
+              {/* VIEW MODE 3: REGISTERED PLAYERS & KYC */}
+              {activeSection === 'players' && (
+                <PlayersTable
+                  players={players}
+                  onRefresh={loadAllData}
+                />
+              )}
+
+              {/* VIEW MODE 4: LIVE SPIN AUDIT */}
+              {activeSection === 'spins' && (
+                <SpinAuditTable
+                  spins={spins}
+                  onRefresh={loadAllData}
+                />
+              )}
+            </div>
+          </div>
+        </div>
       </div>
+
+      {/* Overlay for mobile sidebar */}
+      {isMobileMenuOpen && (
+        <div
+          className="layout-overlay layout-menu-toggle"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
     </div>
   );
 };

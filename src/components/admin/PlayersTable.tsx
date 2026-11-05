@@ -78,194 +78,193 @@ export const PlayersTable: React.FC<PlayersTableProps> = ({
   const zeroCount = players.filter(p => (Number(p.credits) || 0) === 0).length;
 
   return (
-    <div className="sneat-card" id="section-players-table">
-      <div className="sneat-card-header">
+    <div className="card mb-6 shadow-sm" id="section-players-table">
+      {/* Card Header with Search and Stats */}
+      <div className="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-          <h3 className="sneat-card-title">
-            <span>👥</span>
+          <h5 className="mb-0 d-flex align-items-center gap-2">
+            <i className="bx bx-user-check text-primary fs-4"></i>
             <span>Registered Players Management &amp; KYC</span>
-          </h3>
-          <p style={{ fontSize: '0.85rem', color: '#a1acb8', margin: '4px 0 0' }}>
-            Live player profiles, legal names (KYC), active session codes, and Indian 18+ regulatory records.
-          </p>
+          </h5>
+          <small className="text-body-secondary">
+            {players.length} registered profiles • Live player balances and KYC compliance records
+          </small>
         </div>
 
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <input
-            type="text"
-            className="sneat-search-input"
-            placeholder="🔍 Search username, legal name, code..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-          />
+        <div className="d-flex align-items-center gap-2 flex-wrap">
+          {/* Search Box */}
+          <div className="input-group input-group-merge" style={{ maxWidth: '260px' }}>
+            <span className="input-group-text"><i className="bx bx-search"></i></span>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Search user, name, code..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+          </div>
 
           <button
             type="button"
-            className="sneat-btn sneat-btn-outline sneat-btn-sm"
+            className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1"
             onClick={onRefresh}
             title="Reload from Supabase"
           >
-            🔄 Refresh
+            <i className="bx bx-refresh"></i> Refresh
           </button>
         </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div style={{ display: 'flex', gap: '8px', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
-        <button
-          type="button"
-          className={`sneat-btn sneat-btn-sm ${filterType === 'all' ? 'sneat-btn-primary' : 'sneat-btn-outline'}`}
-          onClick={() => setFilterType('all')}
-        >
-          All Players ({players.length})
-        </button>
-        <button
-          type="button"
-          className={`sneat-btn sneat-btn-sm ${filterType === 'active' ? 'sneat-btn-success' : 'sneat-btn-outline'}`}
-          onClick={() => setFilterType('active')}
-        >
-          Active Sessions ({activeCount})
-        </button>
-        <button
-          type="button"
-          className={`sneat-btn sneat-btn-sm ${filterType === 'zero' ? 'sneat-btn-warning' : 'sneat-btn-outline'}`}
-          onClick={() => setFilterType('zero')}
-        >
-          Zero Balance ({zeroCount})
-        </button>
+      {/* Filter Tabs & Action Alert */}
+      <div className="card-body pt-0 pb-3">
+        {actionAlert && (
+          <div className="alert alert-success alert-dismissible d-flex align-items-center gap-2 mb-3 shadow-sm py-2">
+            <i className="bx bx-check-circle fs-4 text-success"></i>
+            <span>{actionAlert}</span>
+            <button type="button" className="btn-close" onClick={() => setActionAlert(null)}></button>
+          </div>
+        )}
+
+        <div className="d-flex gap-2 flex-wrap">
+          <button
+            type="button"
+            className={`btn btn-sm ${filterType === 'all' ? 'btn-primary' : 'btn-outline-primary'}`}
+            onClick={() => setFilterType('all')}
+          >
+            All Players ({players.length})
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm ${filterType === 'active' ? 'btn-info' : 'btn-outline-info'}`}
+            onClick={() => setFilterType('active')}
+          >
+            <i className="bx bx-user-voice me-1"></i> In Active Session ({activeCount})
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm ${filterType === 'zero' ? 'btn-warning' : 'btn-outline-warning'}`}
+            onClick={() => setFilterType('zero')}
+          >
+            <i className="bx bx-error-circle me-1"></i> Zero Balance ({zeroCount})
+          </button>
+        </div>
       </div>
 
-      {actionAlert && (
-        <div style={{
-          background: 'var(--sneat-success-subtle)',
-          border: '1px solid var(--sneat-success)',
-          color: '#398e10',
-          padding: '8px 14px',
-          borderRadius: '6px',
-          marginBottom: '1rem',
-          fontSize: '0.875rem',
-          fontWeight: 600
-        }}>
-          ✅ {actionAlert}
-        </div>
-      )}
-
-      <div className="sneat-table-responsive">
-        <table className="sneat-table">
-          <thead>
+      {/* Table Container */}
+      <div className="table-responsive text-nowrap">
+        <table className="table table-hover">
+          <thead className="table-light">
             <tr>
-              <th>PLAYER IDENTITY (USERNAME &amp; LEGAL NAME)</th>
-              <th>CREDITS</th>
-              <th>TOTAL WON</th>
-              <th>HIGH WIN</th>
-              <th>SPINS</th>
-              <th>SESSION CODE</th>
-              <th>COMPLIANCE</th>
-              <th>REGISTERED</th>
-              <th>ACTIONS</th>
+              <th>Player Profile</th>
+              <th>KYC Status</th>
+              <th>Active Session Code</th>
+              <th>Credits Balance</th>
+              <th>Total Won</th>
+              <th>Highest Win</th>
+              <th>Total Spins</th>
+              <th className="text-center">Account Actions</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="table-border-bottom-0">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={9} style={{ textAlign: 'center', padding: '2.5rem 1rem', color: '#a1acb8' }}>
-                  {search ? 'No registered players matched your search filter.' : 'No player records found.'}
+                <td colSpan={8} className="text-center py-5 text-body-secondary">
+                  <i className="bx bx-user-x fs-1 d-block mb-2 text-muted"></i>
+                  No player profiles found matching the query.
                 </td>
               </tr>
             ) : (
               filtered.map(p => {
-                const initial = (p.username || 'P').charAt(0).toUpperCase();
+                const creditsNum = Number(p.credits) || 0;
+                const initials = (p.username || 'P').substring(0, 2).toUpperCase();
+
                 return (
                   <tr key={p.id}>
+                    {/* Player Profile with Avatar */}
                     <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <div className="sneat-avatar">{initial}</div>
-                        <div>
-                          <div style={{ fontWeight: 700, fontSize: '0.9375rem', color: '#566a7f' }}>
-                            @{p.username}
-                          </div>
-                          <div style={{ fontSize: '0.8125rem', color: '#8592a3', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span>KYC:</span>
-                            <strong style={{ color: '#566a7f' }}>{p.legal_name || 'Verified Indian Profile'}</strong>
-                          </div>
+                      <div className="d-flex align-items-center">
+                        <div className="avatar avatar-sm me-3">
+                          <span className="avatar-initial rounded-circle bg-label-primary fw-bold">
+                            {initials}
+                          </span>
+                        </div>
+                        <div className="d-flex flex-column">
+                          <span className="fw-bold text-dark">@{p.username}</span>
+                          <small className="text-body-secondary">{p.legal_name || 'No Legal Name'}</small>
                         </div>
                       </div>
                     </td>
+
+                    {/* KYC Status */}
                     <td>
-                      <strong style={{
-                        color: (p.credits || 0) > 0 ? 'var(--sneat-success)' : '#a1acb8',
-                        fontSize: '1rem',
-                        fontFamily: 'monospace'
-                      }}>
-                        {(p.credits || 0).toLocaleString()}
-                      </strong>
+                      <span className="badge bg-label-success d-inline-flex align-items-center gap-1">
+                        <i className="bx bx-shield-quarter"></i> Verified 18+
+                      </span>
                     </td>
-                    <td style={{ color: '#8592a3', fontSize: '0.875rem' }}>
-                      {(p.total_earned || 0).toLocaleString()}
-                    </td>
-                    <td style={{ color: '#8592a3', fontSize: '0.875rem' }}>
-                      {(p.highest_win || 0).toLocaleString()}
-                    </td>
-                    <td style={{ color: '#8592a3', fontSize: '0.875rem' }}>
-                      {(p.total_spins || 0).toLocaleString()}
-                    </td>
+
+                    {/* Active Session Code */}
                     <td>
                       {p.session_code ? (
-                        <span style={{
-                          fontFamily: 'monospace',
-                          fontWeight: 900,
-                          fontSize: '0.95rem',
-                          letterSpacing: '1px',
-                          background: '#f5f5f9',
-                          padding: '3px 8px',
-                          borderRadius: '4px',
-                          border: '1px solid var(--sneat-border-color)',
-                          color: 'var(--sneat-primary)'
-                        }}>
+                        <span className="badge bg-label-primary font-monospace fs-6 px-2.5 py-1">
                           {p.session_code}
                         </span>
                       ) : (
-                        <span className="sneat-badge sneat-badge-secondary" style={{ fontSize: '0.7rem' }}>
-                          NO ACTIVE CODE
-                        </span>
+                        <span className="text-muted fst-italic">None</span>
                       )}
                     </td>
+
+                    {/* Balance */}
                     <td>
-                      <span className="sneat-badge sneat-badge-success" title="Terms Accepted & 18+ Age Verified">
-                        🛡️ 18+ Verified
+                      <span className={`fw-bold fs-6 ${creditsNum > 0 ? 'text-success' : 'text-danger'}`}>
+                        {creditsNum.toLocaleString()}
                       </span>
+                      <small className="text-muted ms-1">Credits</small>
                     </td>
-                    <td style={{ fontSize: '0.8125rem', color: '#8592a3' }}>
-                      {p.created_at ? new Date(p.created_at).toLocaleDateString('en-IN', {
-                        month: 'short',
-                        day: 'numeric'
-                      }) : '—'}
+
+                    {/* Total Won */}
+                    <td className="text-body-secondary">
+                      {(Number(p.total_earned) || 0).toLocaleString()}
                     </td>
-                    <td>
-                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+
+                    {/* High Win */}
+                    <td className="text-body-secondary">
+                      {(Number(p.highest_win) || 0).toLocaleString()}
+                    </td>
+
+                    {/* Spins */}
+                    <td className="text-body-secondary">
+                      {(Number(p.total_spins) || 0).toLocaleString()}
+                    </td>
+
+                    {/* Actions */}
+                    <td className="text-center">
+                      <div className="d-inline-flex gap-1">
                         <button
                           type="button"
-                          className="sneat-btn sneat-btn-success sneat-btn-sm"
-                          onClick={() => handleAdjustCredits(p.username, 500)}
-                          title="Instant +500 Credits Refill"
-                        >
-                          +500 Refill
-                        </button>
-                        <button
-                          type="button"
-                          className="sneat-btn sneat-btn-primary sneat-btn-sm"
+                          className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
                           onClick={() => handleQuickIssueCode(p)}
-                          title="Generate new 4-digit session code reserved for this player"
+                          title="Generate & assign new Play Code for this player"
                         >
-                          🔑 Issue Code
+                          <i className="bx bx-key"></i>
+                          <span className="d-none d-lg-inline">Issue Code</span>
                         </button>
+
                         <button
                           type="button"
-                          className="sneat-btn sneat-btn-outline sneat-btn-sm"
-                          onClick={() => handleCustomRefill(p.username)}
-                          title="Custom credit adjustment"
+                          className="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1"
+                          onClick={() => handleAdjustCredits(p.username, 500)}
+                          title="Instant Recharge +500 Credits"
                         >
-                          ✏️ Edit
+                          <i className="bx bx-plus"></i> 500
+                        </button>
+
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-secondary"
+                          onClick={() => handleCustomRefill(p.username)}
+                          title="Adjust balance by custom amount"
+                        >
+                          <i className="bx bx-edit-alt"></i>
                         </button>
                       </div>
                     </td>

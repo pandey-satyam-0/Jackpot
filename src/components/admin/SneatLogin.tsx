@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 interface SneatLoginProps {
   onLogin: () => void;
@@ -19,78 +19,120 @@ export const SneatLogin: React.FC<SneatLoginProps> = ({ onLogin }) => {
   };
 
   return (
-    <div className="sneat-login-wrap">
-      <div className="sneat-login-card">
-        <div style={{
-          width: '56px',
-          height: '56px',
-          background: 'linear-gradient(72.47deg, #7367f0 22.16%, rgba(115, 103, 240, 0.7) 76.47%)',
-          borderRadius: '12px',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: '28px',
-          color: '#fff',
-          boxShadow: '0 4px 10px rgba(105, 108, 255, 0.4)',
-          marginBottom: '1rem'
-        }}>
-          🛡️
-        </div>
+    <div className="container-xxl" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="authentication-wrapper authentication-basic container-p-y" style={{ width: '100%', maxWidth: '420px' }}>
+        <div className="authentication-inner py-4">
+          <div className="card shadow-sm px-sm-5 px-0">
+            <div className="card-body">
+              {/* Official Sneat Brand Logo Header */}
+              <div className="app-brand justify-content-center mb-4">
+                <a href="/admin" className="app-brand-link gap-2 d-flex align-items-center">
+                  <span className="app-brand-logo demo">
+                    <svg
+                      width="26"
+                      viewBox="0 0 25 42"
+                      version="1.1"
+                      xmlns="http://www.w3.org/2000/svg"
+                      xmlnsXlink="http://www.w3.org/1999/xlink"
+                    >
+                      <defs>
+                        <path
+                          d="M13.7918663,0.358365126 L3.39788168,7.44174259 C0.566865006,9.69408886 -0.379795268,12.4788597 0.557900856,15.7960551 C0.68998853,16.2305145 1.09562888,17.7872135 3.12357076,19.2293357 C3.8146334,19.7207684 5.32369333,20.3834223 7.65075054,21.2172976 L7.59773219,21.2525164 L2.63468769,24.5493413 C0.445452254,26.3002124 0.0884951797,28.5083815 1.56381646,31.1738486 C2.83770406,32.8170431 5.20850219,33.2640127 7.09180128,32.5391577 C8.347334,32.0559211 11.4559176,30.0011079 16.4175519,26.3747182 C18.0338572,24.4997857 18.6973423,22.4544883 18.4080071,20.2388261 C17.963753,17.5346866 16.1776345,15.5799961 13.0496516,14.3747546 L10.9194936,13.4715819 L18.6192054,7.984237 L13.7918663,0.358365126 Z"
+                          id="path-brand-1"
+                        ></path>
+                        <path
+                          d="M5.47320593,6.00457225 C4.05321814,8.216144 4.36334763,10.0722806 6.40359441,11.5729822 C8.61520715,12.571656 10.0999176,13.2171421 10.8577257,13.5094407 L15.5088241,14.433041 L18.6192054,7.984237 C15.5364148,3.11535317 13.9273018,0.573395879 13.7918663,0.358365126 C13.5790555,0.511491653 10.8061687,2.3935607 5.47320593,6.00457225 Z"
+                          id="path-brand-3"
+                        ></path>
+                        <path
+                          d="M7.50063644,21.2294429 L12.3234468,23.3159332 C14.1688022,24.7579751 14.397098,26.4880487 13.008334,28.506154 C11.6195701,30.5242593 10.3099883,31.790241 9.07958868,32.3040991 C5.78142938,33.4346997 4.13234973,34 4.13234973,34 C4.13234973,34 2.75489982,33.0538207 2.37032616e-14,31.1614621 C-0.55822714,27.8186216 -0.55822714,26.0572515 -4.05231404e-15,25.8773518 C0.83734071,25.6075023 2.77988457,22.8248993 3.3049379,22.52991 C3.65497346,22.3332504 5.05353963,21.8997614 7.50063644,21.2294429 Z"
+                          id="path-brand-4"
+                        ></path>
+                        <path
+                          d="M20.6,7.13333333 L25.6,13.8 C26.2627417,14.6836556 26.0836556,15.9372583 25.2,16.6 C24.8538077,16.8596443 24.4327404,17 24,17 L14,17 C12.8954305,17 12,16.1045695 12,15 C12,14.5672596 12.1403557,14.1461923 12.4,13.8 L17.4,7.13333333 C18.0627417,6.24967773 19.3163444,6.07059163 20.2,6.73333333 C20.3516113,6.84704183 20.4862915,6.981722 20.6,7.13333333 Z"
+                          id="path-brand-5"
+                        ></path>
+                      </defs>
+                      <g id="g-app-brand" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd">
+                        <g id="Brand-Logo" transform="translate(-27.000000, -15.000000)">
+                          <g id="Icon" transform="translate(27.000000, 15.000000)">
+                            <g id="Mask" transform="translate(0.000000, 8.000000)">
+                              <mask id="mask-2" fill="white">
+                                <use xlinkHref="#path-brand-1"></use>
+                              </mask>
+                              <use fill="#696cff" xlinkHref="#path-brand-1"></use>
+                              <g id="Path-3" mask="url(#mask-2)">
+                                <use fill="#696cff" xlinkHref="#path-brand-3"></use>
+                                <use fillOpacity="0.2" fill="#FFFFFF" xlinkHref="#path-brand-3"></use>
+                              </g>
+                              <g id="Path-4" mask="url(#mask-2)">
+                                <use fill="#696cff" xlinkHref="#path-brand-4"></use>
+                                <use fillOpacity="0.2" fill="#FFFFFF" xlinkHref="#path-brand-4"></use>
+                              </g>
+                            </g>
+                            <g
+                              id="Triangle"
+                              transform="translate(19.000000, 11.000000) rotate(-300.000000) translate(-19.000000, -11.000000)"
+                            >
+                              <use fill="#696cff" xlinkHref="#path-brand-5"></use>
+                              <use fillOpacity="0.2" fill="#FFFFFF" xlinkHref="#path-brand-5"></use>
+                            </g>
+                          </g>
+                        </g>
+                      </g>
+                    </svg>
+                  </span>
+                  <span className="app-brand-text demo text-body fw-bold fs-4 ms-2">Sneat Casino</span>
+                </a>
+              </div>
 
-        <h3 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#566a7f', marginBottom: '6px' }}>
-          Jackpot Casino Admin
-        </h3>
-        <p style={{ fontSize: '0.875rem', color: '#a1acb8', marginBottom: '1.75rem' }}>
-          Sneat Theme Suite • Master Casino Controller
-        </p>
+              <h5 className="mb-1 text-center fw-bold">Welcome to Sneat Admin! 👋</h5>
+              <p className="mb-4 text-center text-body-secondary fs-tiny">
+                Please enter your master passcode to access the operations panel.
+              </p>
 
-        {error && (
-          <div style={{
-            background: 'var(--sneat-danger-subtle)',
-            color: 'var(--sneat-danger)',
-            padding: '8px 12px',
-            borderRadius: '6px',
-            fontSize: '0.8125rem',
-            fontWeight: 600,
-            marginBottom: '1rem'
-          }}>
-            {error}
+              {error && (
+                <div className="alert alert-danger alert-dismissible py-2 mb-3 fs-tiny" role="alert">
+                  <i className="bx bx-error-circle me-1"></i>
+                  {error}
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="mb-3">
+                <div className="mb-4">
+                  <label className="form-label fw-semibold">Master Admin Passcode</label>
+                  <div className="input-group input-group-merge">
+                    <span className="input-group-text"><i className="bx bx-lock-alt"></i></span>
+                    <input
+                      type="password"
+                      className="form-control"
+                      placeholder="••••••••"
+                      value={passcode}
+                      onChange={e => setPasscode(e.target.value)}
+                      autoFocus
+                      required
+                    />
+                  </div>
+                  <div className="form-text fs-tiny">
+                    Default Master Passcode: <strong className="text-primary font-monospace">admin777</strong>
+                  </div>
+                </div>
+
+                <div className="mb-3">
+                  <button className="btn btn-primary d-grid w-100 py-2.5" type="submit">
+                    <i className="bx bx-log-in me-1"></i> Sign In to Dashboard
+                  </button>
+                </div>
+              </form>
+
+              <div className="text-center">
+                <a href="/" className="d-flex align-items-center justify-content-center text-primary text-decoration-none fw-medium fs-tiny">
+                  <i className="bx bx-chevron-left scaleX-n1-rtl bx-sm"></i>
+                  Back to Vegas Slot Game
+                </a>
+              </div>
+            </div>
           </div>
-        )}
-
-        <form onSubmit={handleSubmit}>
-          <div className="sneat-form-group" style={{ textAlign: 'left', marginBottom: '1.25rem' }}>
-            <label className="sneat-label">MASTER PASSCODE</label>
-            <input
-              type="password"
-              className="sneat-input"
-              placeholder="••••••••"
-              value={passcode}
-              onChange={e => setPasscode(e.target.value)}
-              autoFocus
-              required
-            />
-            <small style={{ color: '#a1acb8', fontSize: '0.75rem', marginTop: '4px' }}>
-              Default Master Passcode: <strong>admin777</strong>
-            </small>
-          </div>
-
-          <button
-            type="submit"
-            className="sneat-btn sneat-btn-primary"
-            style={{ width: '100%', padding: '0.75rem' }}
-          >
-            🔒 Sign In to Dashboard
-          </button>
-        </form>
-
-        <div style={{ marginTop: '1.5rem' }}>
-          <a
-            href="/"
-            style={{ fontSize: '0.8125rem', color: 'var(--sneat-primary)', textDecoration: 'none', fontWeight: 600 }}
-          >
-            ← Back to Slot Game
-          </a>
         </div>
       </div>
     </div>

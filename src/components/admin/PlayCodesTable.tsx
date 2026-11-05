@@ -28,7 +28,7 @@ export const PlayCodesTable: React.FC<PlayCodesTableProps> = ({
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Permanently delete this code record?')) return;
+    if (!confirm('Permanently delete this code record from Supabase?')) return;
     const ok = await supabaseService.adminDeleteCode(id);
     if (ok) onRefresh();
   };
@@ -47,208 +47,208 @@ export const PlayCodesTable: React.FC<PlayCodesTableProps> = ({
   const usedCount = codes.filter(c => c.status === 'used').length;
   const revokedCount = codes.filter(c => c.status === 'revoked').length;
 
+  const formatDate = (isoString?: string) => {
+    if (!isoString) return '—';
+    try {
+      const d = new Date(isoString);
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch {
+      return isoString;
+    }
+  };
+
   return (
-    <div className="sneat-card" id="section-codes-table">
-      <div className="sneat-card-header">
+    <div className="card mb-6 shadow-sm" id="section-codes-table">
+      {/* Card Header with Search and Stats */}
+      <div className="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-          <h3 className="sneat-card-title">
-            <span>📋</span>
+          <h5 className="mb-0 d-flex align-items-center gap-2">
+            <i className="bx bx-list-ul text-primary fs-4"></i>
             <span>Active &amp; Historical Play Codes</span>
-          </h3>
-          <p style={{ fontSize: '0.85rem', color: '#a1acb8', margin: '4px 0 0' }}>
-            Total {codes.length} codes recorded in Supabase database.
-          </p>
+          </h5>
+          <small className="text-body-secondary">
+            {codes.length} total codes recorded • {readyCount} ready for instant play
+          </small>
         </div>
 
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <input
-            type="text"
-            className="sneat-search-input"
-            placeholder="🔍 Search code or @username..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-          />
+        <div className="d-flex align-items-center gap-2 flex-wrap">
+          {/* Search Input */}
+          <div className="input-group input-group-merge" style={{ maxWidth: '240px' }}>
+            <span className="input-group-text"><i className="bx bx-search"></i></span>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Search code/user..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+          </div>
 
           <button
             type="button"
-            className="sneat-btn sneat-btn-outline sneat-btn-sm"
+            className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1"
             onClick={onRefresh}
             title="Reload from Supabase"
           >
-            🔄 Refresh
+            <i className="bx bx-refresh"></i> Refresh
           </button>
         </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div style={{ display: 'flex', gap: '8px', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
-        <button
-          type="button"
-          className={`sneat-btn sneat-btn-sm ${statusFilter === 'all' ? 'sneat-btn-primary' : 'sneat-btn-outline'}`}
-          onClick={() => setStatusFilter('all')}
-        >
-          All ({codes.length})
-        </button>
-        <button
-          type="button"
-          className={`sneat-btn sneat-btn-sm ${statusFilter === 'ready' ? 'sneat-btn-success' : 'sneat-btn-outline'}`}
-          onClick={() => setStatusFilter('ready')}
-        >
-          Ready / Unused ({readyCount})
-        </button>
-        <button
-          type="button"
-          className={`sneat-btn sneat-btn-sm ${statusFilter === 'used' ? 'sneat-btn-primary' : 'sneat-btn-outline'}`}
-          onClick={() => setStatusFilter('used')}
-        >
-          Used ({usedCount})
-        </button>
-        {revokedCount > 0 && (
+      {/* Filter Tabs Toolbar */}
+      <div className="card-body pt-0 pb-3">
+        <div className="d-flex gap-2 flex-wrap">
           <button
             type="button"
-            className={`sneat-btn sneat-btn-sm ${statusFilter === 'revoked' ? 'sneat-btn-danger' : 'sneat-btn-outline'}`}
-            onClick={() => setStatusFilter('revoked')}
+            className={`btn btn-sm ${statusFilter === 'all' ? 'btn-primary' : 'btn-outline-primary'}`}
+            onClick={() => setStatusFilter('all')}
           >
-            Revoked ({revokedCount})
+            All Codes ({codes.length})
           </button>
-        )}
+          <button
+            type="button"
+            className={`btn btn-sm ${statusFilter === 'ready' ? 'btn-success' : 'btn-outline-success'}`}
+            onClick={() => setStatusFilter('ready')}
+          >
+            <i className="bx bx-check-circle me-1"></i> Ready / Unused ({readyCount})
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm ${statusFilter === 'used' ? 'btn-secondary' : 'btn-outline-secondary'}`}
+            onClick={() => setStatusFilter('used')}
+          >
+            <i className="bx bx-check-double me-1"></i> Claimed / Used ({usedCount})
+          </button>
+          {revokedCount > 0 && (
+            <button
+              type="button"
+              className={`btn btn-sm ${statusFilter === 'revoked' ? 'btn-danger' : 'btn-outline-danger'}`}
+              onClick={() => setStatusFilter('revoked')}
+            >
+              <i className="bx bx-x-circle me-1"></i> Revoked ({revokedCount})
+            </button>
+          )}
+        </div>
       </div>
 
-      {copiedCode && (
-        <div style={{
-          background: 'var(--sneat-success-subtle)',
-          border: '1px solid var(--sneat-success)',
-          color: '#398e10',
-          padding: '8px 14px',
-          borderRadius: '6px',
-          marginBottom: '1rem',
-          fontSize: '0.875rem',
-          fontWeight: 600,
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px'
-        }}>
-          ✅ Copied code <strong>[{copiedCode}]</strong> to clipboard! Ready to send to player.
-        </div>
-      )}
-
-      <div className="sneat-table-responsive">
-        <table className="sneat-table">
-          <thead>
+      {/* Table Container */}
+      <div className="table-responsive text-nowrap">
+        <table className="table table-hover">
+          <thead className="table-light">
             <tr>
-              <th>4-DIGIT CODE</th>
-              <th>CREDITS</th>
-              <th>ASSIGNED USER</th>
-              <th>STATUS</th>
-              <th>CREATED</th>
-              <th>USED AT</th>
-              <th>ACTIONS</th>
+              <th>4-Digit Code</th>
+              <th>Credits Granted</th>
+              <th>Assigned User</th>
+              <th>Status</th>
+              <th>Created At</th>
+              <th>Claimed / Used At</th>
+              <th className="text-center">Actions</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="table-border-bottom-0">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={7} style={{ textAlign: 'center', padding: '2.5rem 1rem', color: '#a1acb8' }}>
-                  {search ? 'No play codes matched your search filter.' : 'No play codes found in this category.'}
+                <td colSpan={7} className="text-center py-5 text-body-secondary">
+                  <i className="bx bx-folder-open fs-1 d-block mb-2 text-muted"></i>
+                  No codes matching the current filter.
                 </td>
               </tr>
             ) : (
-              filtered.map(c => {
-                let badgeClass = 'sneat-badge-success';
-                let label = 'READY';
-                if (c.status === 'used') {
-                  badgeClass = 'sneat-badge-secondary';
-                  label = 'USED';
-                } else if (c.status === 'revoked') {
-                  badgeClass = 'sneat-badge-danger';
-                  label = 'REVOKED';
-                }
+              filtered.map(c => (
+                <tr key={c.id}>
+                  {/* Code */}
+                  <td>
+                    <span className="badge bg-label-primary font-monospace fs-6 px-3 py-1">
+                      {c.code}
+                    </span>
+                  </td>
 
-                return (
-                  <tr key={c.id}>
-                    <td>
-                      <span style={{
-                        fontFamily: 'monospace',
-                        fontWeight: 900,
-                        fontSize: '1.05rem',
-                        letterSpacing: '2px',
-                        background: '#f5f5f9',
-                        padding: '4px 10px',
-                        borderRadius: '6px',
-                        border: '1px solid var(--sneat-border-color)',
-                        color: '#566a7f'
-                      }}>
-                        {c.code}
+                  {/* Credits */}
+                  <td>
+                    <span className="fw-bold text-success">
+                      +{c.credits_granted.toLocaleString()}
+                    </span>
+                    <small className="text-muted ms-1">Credits</small>
+                  </td>
+
+                  {/* Assigned User */}
+                  <td>
+                    {c.assigned_username ? (
+                      <span className="badge bg-label-info">
+                        @{c.assigned_username}
                       </span>
-                    </td>
-                    <td>
-                      <strong style={{ color: 'var(--sneat-success)', fontSize: '0.95rem' }}>
-                        +{c.credits_granted.toLocaleString()}
-                      </strong> Credits
-                    </td>
-                    <td>
-                      {c.assigned_username ? (
-                        <span className="sneat-badge sneat-badge-primary">
-                          @{c.assigned_username}
+                    ) : (
+                      <span className="text-muted fst-italic">Open (Any Player)</span>
+                    )}
+                  </td>
+
+                  {/* Status Badge */}
+                  <td>
+                    {c.status === 'ready' && (
+                      <span className="badge bg-label-success d-inline-flex align-items-center gap-1">
+                        <span className="badge-dot bg-success"></span> Ready
+                      </span>
+                    )}
+                    {c.status === 'used' && (
+                      <span className="badge bg-label-secondary d-inline-flex align-items-center gap-1">
+                        <span className="badge-dot bg-secondary"></span> Used
+                      </span>
+                    )}
+                    {c.status === 'revoked' && (
+                      <span className="badge bg-label-danger d-inline-flex align-items-center gap-1">
+                        <span className="badge-dot bg-danger"></span> Revoked
+                      </span>
+                    )}
+                  </td>
+
+                  {/* Created At */}
+                  <td className="text-body-secondary fs-tiny">
+                    {formatDate(c.created_at)}
+                  </td>
+
+                  {/* Claimed At */}
+                  <td className="text-body-secondary fs-tiny">
+                    {formatDate(c.used_at)}
+                  </td>
+
+                  {/* Actions */}
+                  <td className="text-center">
+                    <div className="d-inline-flex gap-1">
+                      <button
+                        type="button"
+                        className={`btn btn-sm ${copiedCode === c.code ? 'btn-success' : 'btn-outline-primary'}`}
+                        onClick={() => handleCopy(c.code)}
+                        title="Copy code to clipboard"
+                      >
+                        <i className={`bx ${copiedCode === c.code ? 'bx-check' : 'bx-copy'}`}></i>
+                        <span className="ms-1 d-none d-md-inline">
+                          {copiedCode === c.code ? 'Copied' : 'Copy'}
                         </span>
-                      ) : (
-                        <span style={{ color: '#a1acb8', fontStyle: 'italic', fontSize: '0.85rem' }}>
-                          Open (Any Verified Player)
-                        </span>
+                      </button>
+
+                      {c.status === 'ready' && (
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-warning"
+                          onClick={() => handleRevoke(c.id)}
+                          title="Revoke / Deactivate code"
+                        >
+                          <i className="bx bx-block"></i>
+                        </button>
                       )}
-                    </td>
-                    <td>
-                      <span className={`sneat-badge ${badgeClass}`}>{label}</span>
-                    </td>
-                    <td style={{ fontSize: '0.8125rem', color: '#8592a3' }}>
-                      {new Date(c.created_at).toLocaleDateString('en-IN', {
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                      })}
-                    </td>
-                    <td style={{ fontSize: '0.8125rem', color: '#8592a3' }}>
-                      {c.used_at ? new Date(c.used_at).toLocaleDateString('en-IN', {
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                      }) : '—'}
-                    </td>
-                    <td>
-                      <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                        <button
-                          type="button"
-                          className="sneat-btn sneat-btn-outline sneat-btn-sm"
-                          onClick={() => handleCopy(c.code)}
-                          title="Copy code to clipboard"
-                        >
-                          📋 Copy
-                        </button>
-                        {c.status === 'ready' && (
-                          <button
-                            type="button"
-                            className="sneat-btn sneat-btn-warning sneat-btn-sm"
-                            onClick={() => handleRevoke(c.id)}
-                            title="Revoke code"
-                          >
-                            🚫 Revoke
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className="sneat-btn sneat-btn-danger sneat-btn-sm"
-                          onClick={() => handleDelete(c.id)}
-                          title="Delete code from Supabase"
-                        >
-                          🗑️
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
+
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-danger"
+                        onClick={() => handleDelete(c.id)}
+                        title="Delete code record"
+                      >
+                        <i className="bx bx-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
             )}
           </tbody>
         </table>

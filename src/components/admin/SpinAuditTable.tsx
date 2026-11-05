@@ -39,157 +39,184 @@ export const SpinAuditTable: React.FC<SpinAuditTableProps> = ({
   const jackpotCount = spins.filter(s => !!s.is_jackpot).length;
   const winsCount = spins.filter(s => s.win_amount > 0).length;
 
+  const formatDate = (isoString?: string) => {
+    if (!isoString) return '—';
+    try {
+      const d = new Date(isoString);
+      return d.toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    } catch {
+      return isoString;
+    }
+  };
+
   return (
-    <div className="sneat-card" id="section-spins-table">
-      <div className="sneat-card-header">
+    <div className="card mb-6 shadow-sm" id="section-spins-table">
+      {/* Card Header with Live Pulse and Search */}
+      <div className="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-          <h3 className="sneat-card-title">
-            <span>📜</span>
+          <h5 className="mb-0 d-flex align-items-center gap-2">
+            <i className="bx bx-history text-primary fs-4"></i>
             <span>Live Realtime Spin Audit Feed</span>
-          </h3>
-          <p style={{ fontSize: '0.85rem', color: '#a1acb8', margin: '4px 0 0' }}>
-            Real-time audit log of incoming spins, bets placed, win amounts, and jackpot hits.
-          </p>
+          </h5>
+          <small className="text-body-secondary">
+            Continuous verifiable stream of game spins, bets placed, win evaluations, and jackpot events
+          </small>
         </div>
 
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <span className="sneat-badge sneat-badge-success" style={{ gap: '4px' }}>
-            <span className="db-indicator-dot" style={{ width: '6px', height: '6px' }}></span>
-            Auto-Polling Active (3s)
+        <div className="d-flex align-items-center gap-2 flex-wrap">
+          <span className="badge bg-label-danger d-inline-flex align-items-center gap-1.5 py-1.5 px-3">
+            <span className="badge-dot bg-danger"></span>
+            <span className="fw-semibold">Live Realtime Stream (3s)</span>
           </span>
 
-          <input
-            type="text"
-            className="sneat-search-input"
-            placeholder="🔍 Filter by player @username..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-          />
+          <div className="input-group input-group-merge" style={{ maxWidth: '240px' }}>
+            <span className="input-group-text"><i className="bx bx-search"></i></span>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Filter by @username..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+          </div>
 
           <button
             type="button"
-            className="sneat-btn sneat-btn-outline sneat-btn-sm"
+            className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1"
             onClick={onRefresh}
             title="Reload from Supabase"
           >
-            🔄 Refresh Feed
+            <i className="bx bx-refresh"></i> Refresh
           </button>
         </div>
       </div>
 
       {/* Filter Tabs */}
-      <div style={{ display: 'flex', gap: '8px', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
-        <button
-          type="button"
-          className={`sneat-btn sneat-btn-sm ${filterType === 'all' ? 'sneat-btn-primary' : 'sneat-btn-outline'}`}
-          onClick={() => setFilterType('all')}
-        >
-          All Spins ({spins.length})
-        </button>
-        <button
-          type="button"
-          className={`sneat-btn sneat-btn-sm ${filterType === 'wins' ? 'sneat-btn-success' : 'sneat-btn-outline'}`}
-          onClick={() => setFilterType('wins')}
-        >
-          Winning Spins ({winsCount})
-        </button>
-        {jackpotCount > 0 && (
+      <div className="card-body pt-0 pb-3">
+        <div className="d-flex gap-2 flex-wrap">
           <button
             type="button"
-            className={`sneat-btn sneat-btn-sm ${filterType === 'jackpot' ? 'sneat-btn-warning' : 'sneat-btn-outline'}`}
-            onClick={() => setFilterType('jackpot')}
+            className={`btn btn-sm ${filterType === 'all' ? 'btn-primary' : 'btn-outline-primary'}`}
+            onClick={() => setFilterType('all')}
           >
-            🏆 Jackpots ({jackpotCount})
+            All Streamed Spins ({spins.length})
           </button>
-        )}
+          <button
+            type="button"
+            className={`btn btn-sm ${filterType === 'wins' ? 'btn-success' : 'btn-outline-success'}`}
+            onClick={() => setFilterType('wins')}
+          >
+            <i className="bx bx-trophy me-1"></i> Winning Spins ({winsCount})
+          </button>
+          {jackpotCount > 0 && (
+            <button
+              type="button"
+              className={`btn btn-sm ${filterType === 'jackpot' ? 'btn-danger' : 'btn-outline-danger'}`}
+              onClick={() => setFilterType('jackpot')}
+            >
+              <i className="bx bx-crown me-1"></i> Grand Jackpots ({jackpotCount})
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="sneat-table-responsive">
-        <table className="sneat-table">
-          <thead>
+      {/* Table Container */}
+      <div className="table-responsive text-nowrap">
+        <table className="table table-hover">
+          <thead className="table-light">
             <tr>
-              <th>TIMESTAMP</th>
-              <th>PLAYER</th>
-              <th>BET AMOUNT</th>
-              <th>WIN PAYOUT</th>
-              <th>REELS OUTCOME</th>
-              <th>STATUS / JACKPOT</th>
+              <th>Timestamp</th>
+              <th>Player Profile</th>
+              <th>Bet Amount</th>
+              <th>Reel Result (3 Columns)</th>
+              <th>Payout Won</th>
+              <th>Outcome Type</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="table-border-bottom-0">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '2.5rem 1rem', color: '#a1acb8' }}>
-                  {search ? 'No spins found for this player filter.' : 'No spin transactions recorded yet.'}
+                <td colSpan={6} className="text-center py-5 text-body-secondary">
+                  <i className="bx bx-history fs-1 d-block mb-2 text-muted"></i>
+                  No spins logged in the current audit window.
                 </td>
               </tr>
             ) : (
-              filtered.map((s, idx) => {
-                let reelsFormatted = '—';
-                if (s.reel_symbols) {
-                  try {
-                    const syms = Array.isArray(s.reel_symbols)
-                      ? s.reel_symbols
-                      : JSON.parse(s.reel_symbols as unknown as string);
-                    reelsFormatted = syms.map((k: string) => SYMBOL_LABELS[k] || k).join(' • ');
-                  } catch (e) {
-                    reelsFormatted = String(s.reel_symbols);
-                  }
-                }
+              filtered.map(s => {
+                const reels = Array.isArray(s.reel_symbols) ? s.reel_symbols : [];
+                const initials = (s.username || 'P').substring(0, 2).toUpperCase();
 
                 return (
-                  <tr key={s.id || idx}>
-                    <td style={{ fontSize: '0.8125rem', color: '#8592a3', whiteSpace: 'nowrap' }}>
-                      {s.created_at ? new Date(s.created_at).toLocaleTimeString('en-IN', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        second: '2-digit'
-                      }) : 'Just now'}
+                  <tr key={s.id} className={s.is_jackpot ? 'table-warning' : ''}>
+                    {/* Timestamp */}
+                    <td className="text-body-secondary fs-tiny">
+                      <i className="bx bx-time-five me-1"></i>
+                      {formatDate(s.created_at)}
                     </td>
+
+                    {/* Player */}
                     <td>
-                      <strong style={{ color: 'var(--sneat-primary)', fontSize: '0.925rem' }}>
-                        @{s.username}
-                      </strong>
+                      <div className="d-flex align-items-center">
+                        <div className="avatar avatar-xs me-2">
+                          <span className="avatar-initial rounded-circle bg-label-info fw-bold fs-tiny">
+                            {initials}
+                          </span>
+                        </div>
+                        <span className="fw-semibold">@{s.username}</span>
+                      </div>
                     </td>
-                    <td style={{ color: '#8592a3', fontFamily: 'monospace', fontSize: '0.925rem' }}>
-                      {s.bet_amount.toLocaleString()}
-                    </td>
+
+                    {/* Bet Amount */}
                     <td>
-                      {s.win_amount > 0 ? (
-                        <strong style={{
-                          color: s.is_jackpot ? '#b45309' : 'var(--sneat-success)',
-                          fontSize: '1rem',
-                          fontFamily: 'monospace'
-                        }}>
-                          +{s.win_amount.toLocaleString()}
-                        </strong>
-                      ) : (
-                        <span style={{ color: '#a1acb8', fontFamily: 'monospace' }}>0</span>
-                      )}
-                    </td>
-                    <td>
-                      <span style={{
-                        background: '#f5f5f9',
-                        padding: '4px 10px',
-                        borderRadius: '6px',
-                        border: '1px solid var(--sneat-border-color)',
-                        fontSize: '0.875rem'
-                      }}>
-                        {reelsFormatted}
+                      <span className="badge bg-label-secondary font-monospace">
+                        {s.bet_amount} Credits
                       </span>
                     </td>
+
+                    {/* Reel Result */}
                     <td>
-                      {s.is_jackpot ? (
-                        <span className="sneat-badge sneat-badge-warning" style={{ fontWeight: 900, letterSpacing: '1px' }}>
-                          🏆 GRAND JACKPOT!
-                        </span>
-                      ) : s.win_amount > 0 ? (
-                        <span className="sneat-badge sneat-badge-success">
-                          WINNER
+                      <div className="d-inline-flex gap-1.5 align-items-center">
+                        {reels.map((sym, idx) => (
+                          <span
+                            key={idx}
+                            className={`badge ${sym === 'seven' ? 'bg-label-danger fw-bold' : 'bg-label-primary'}`}
+                          >
+                            {SYMBOL_LABELS[sym] || sym}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+
+                    {/* Payout */}
+                    <td>
+                      {s.win_amount > 0 ? (
+                        <span className="fw-bold text-success">
+                          +{s.win_amount.toLocaleString()} Credits
                         </span>
                       ) : (
-                        <span className="sneat-badge sneat-badge-secondary">
-                          NO WIN
+                        <span className="text-body-secondary">0 Credits</span>
+                      )}
+                    </td>
+
+                    {/* Outcome Type */}
+                    <td>
+                      {s.is_jackpot ? (
+                        <span className="badge bg-danger d-inline-flex align-items-center gap-1 shadow-sm">
+                          <i className="bx bx-crown"></i> GRAND JACKPOT!
+                        </span>
+                      ) : s.win_amount > 0 ? (
+                        <span className="badge bg-label-success d-inline-flex align-items-center gap-1">
+                          <i className="bx bx-check"></i> Standard Win
+                        </span>
+                      ) : (
+                        <span className="badge bg-label-secondary">
+                          No Win
                         </span>
                       )}
                     </td>
