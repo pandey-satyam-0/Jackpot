@@ -353,7 +353,7 @@ export const SlotGame: React.FC = () => {
 
         {/* Outcome Capsule Badge directly below SPIN button */}
         <div className="outcome-capsule-badge" id="output-display">
-          <span className="outcome-trophy-icon">🏆</span>
+          <img src="/icons/flaticon/trophy.png" alt="Trophy" className="outcome-flaticon-icon" draggable={false} />
           <span className="outcome-text">
             Outcome: <strong className="outcome-strong">{centerRow[0].name} - {centerRow[1].name} - {centerRow[2].name}</strong>
           </span>

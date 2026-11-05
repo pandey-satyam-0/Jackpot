@@ -47,14 +47,7 @@ export const HUD: React.FC<HUDProps> = ({
         {/* Credits Stat */}
         <div className="hud-capsule-col">
           <div className="hud-col-header">
-            <svg width="15" height="13" viewBox="0 0 20 16" fill="none" className="hud-icon-svg">
-              <ellipse cx="10" cy="12" rx="7" ry="2.5" fill="#f59e0b" stroke="#78350f" strokeWidth="0.8" />
-              <ellipse cx="10" cy="11" rx="7" ry="2.5" fill="#fbbf24" />
-              <ellipse cx="10" cy="8.5" rx="7" ry="2.5" fill="#f59e0b" stroke="#78350f" strokeWidth="0.8" />
-              <ellipse cx="10" cy="7.5" rx="7" ry="2.5" fill="#fbbf24" />
-              <ellipse cx="10" cy="5" rx="7" ry="2.5" fill="#f59e0b" stroke="#78350f" strokeWidth="0.8" />
-              <ellipse cx="10" cy="4" rx="7" ry="2.5" fill="#fef08a" />
-            </svg>
+            <img src="/icons/flaticon/coins.png" alt="Credits" className="hud-flaticon-icon" draggable={false} />
             <span className="hud-label">CREDITS</span>
           </div>
           <div className="hud-value credits-neon-green" id="credits-val">
@@ -67,14 +60,7 @@ export const HUD: React.FC<HUDProps> = ({
         {/* Bet Stat */}
         <div className="hud-capsule-col">
           <div className="hud-col-header">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="hud-icon-svg">
-              <polygon
-                points="12,2 15,9 22,9.5 17,14.5 18.5,22 12,18 5.5,22 7,14.5 2,9.5 9,9"
-                fill="#facc15"
-                stroke="#b45309"
-                strokeWidth="1.2"
-              />
-            </svg>
+            <img src="/icons/flaticon/star.png" alt="Bet" className="hud-flaticon-icon" draggable={false} />
             <span className="hud-label">BET</span>
           </div>
           <div className="hud-value bet-cyan-blue" id="bet-val">
@@ -87,18 +73,7 @@ export const HUD: React.FC<HUDProps> = ({
         {/* Win Stat */}
         <div className="hud-capsule-col">
           <div className="hud-col-header">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="hud-icon-svg">
-              <path
-                d="M6 3H18V10C18 13.3 15.3 16 12 16C8.7 16 6 13.3 6 10V3Z"
-                fill="#facc15"
-                stroke="#b45309"
-                strokeWidth="1.2"
-              />
-              <path d="M6 5H3C2.4 5 2 5.4 2 6C2 8.5 3.5 10.5 5.5 10.9" stroke="#b45309" strokeWidth="1.2" />
-              <path d="M18 5H21C21.6 5 22 5.4 22 6C22 8.5 20.5 10.5 18.5 10.9" stroke="#b45309" strokeWidth="1.2" />
-              <path d="M12 16V19" stroke="#b45309" strokeWidth="1.5" />
-              <path d="M8 20H16" stroke="#b45309" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
+            <img src="/icons/flaticon/trophy.png" alt="Win" className="hud-flaticon-icon" draggable={false} />
             <span className="hud-label">WIN</span>
           </div>
           <div className="hud-value win-gold-yellow" id="win-val">

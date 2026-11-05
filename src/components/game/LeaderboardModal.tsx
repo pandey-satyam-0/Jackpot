@@ -37,7 +37,9 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({
   return (
     <div className="modal-backdrop active" id="leaderboard-modal">
       <div className="modal-card gold-bezel leaderboard-card">
-        <div className="modal-crown">🏆</div>
+        <div className="modal-crown">
+          <img src="/icons/flaticon/trophy.png" alt="Trophy" className="modal-trophy-img" draggable={false} />
+        </div>
         <h2 className="modal-title">GLOBAL LEADERBOARD</h2>
         <p className="modal-subtitle">Top high rollers &amp; biggest jackpot winners worldwide (Live Realtime)</p>
 

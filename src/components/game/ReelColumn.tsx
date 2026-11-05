@@ -16,6 +16,21 @@ export const ReelColumn: React.FC<ReelColumnProps> = ({
 }) => {
   const [topSymbol, centerSymbol, bottomSymbol] = symbols;
 
+  const renderSymbol = (sym: SymbolData) => {
+    if (sym.imageUrl) {
+      return (
+        <img
+          src={sym.imageUrl}
+          alt={sym.name}
+          className="symbol-img"
+          draggable={false}
+          loading="eager"
+        />
+      );
+    }
+    return <div dangerouslySetInnerHTML={{ __html: sym.svg }} />;
+  };
+
   return (
     <div
       className={`reel-column ${isSpinning ? 'is-spinning' : ''} ${isWinner ? 'is-winner' : ''}`}
@@ -25,26 +40,23 @@ export const ReelColumn: React.FC<ReelColumnProps> = ({
       <div className="reel-drum">
         {/* Top Row Symbol */}
         <div className="reel-cell cell-top">
-          <div
-            className="symbol-wrap"
-            dangerouslySetInnerHTML={{ __html: topSymbol.svg }}
-          />
+          <div className="symbol-wrap">
+            {renderSymbol(topSymbol)}
+          </div>
         </div>
 
         {/* Center Payline Row Symbol */}
         <div className={`reel-cell cell-center ${isWinner ? 'win-payline-highlight' : ''}`}>
-          <div
-            className="symbol-wrap"
-            dangerouslySetInnerHTML={{ __html: centerSymbol.svg }}
-          />
+          <div className="symbol-wrap">
+            {renderSymbol(centerSymbol)}
+          </div>
         </div>
 
         {/* Bottom Row Symbol */}
         <div className="reel-cell cell-bottom">
-          <div
-            className="symbol-wrap"
-            dangerouslySetInnerHTML={{ __html: bottomSymbol.svg }}
-          />
+          <div className="symbol-wrap">
+            {renderSymbol(bottomSymbol)}
+          </div>
         </div>
       </div>
     </div>

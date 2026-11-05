@@ -4,6 +4,7 @@ export interface SymbolData {
   payout: number;
   weight: number;
   svg: string;
+  imageUrl?: string;
 }
 
 export const SYMBOLS: SymbolData[] = [
@@ -12,6 +13,7 @@ export const SYMBOLS: SymbolData[] = [
     name: 'Lucky 7',
     payout: 500,
     weight: 1, // Rare grand jackpot
+    imageUrl: '/icons/flaticon/seven.png',
     svg: `<svg viewBox="0 0 100 100" class="symbol-svg symbol-seven">
       <defs>
         <linearGradient id="sevenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -51,6 +53,7 @@ export const SYMBOLS: SymbolData[] = [
     name: 'Diamond',
     payout: 300,
     weight: 2,
+    imageUrl: '/icons/flaticon/diamond.png',
     svg: `<svg viewBox="0 0 100 100" class="symbol-svg symbol-diamond">
       <defs>
         <linearGradient id="gemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -73,6 +76,7 @@ export const SYMBOLS: SymbolData[] = [
     name: 'Golden Bell',
     payout: 200,
     weight: 3,
+    imageUrl: '/icons/flaticon/bell.png',
     svg: `<svg viewBox="0 0 100 100" class="symbol-svg symbol-bell">
       <defs>
         <linearGradient id="bellGold" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -94,6 +98,7 @@ export const SYMBOLS: SymbolData[] = [
     name: 'Clover',
     payout: 150,
     weight: 4,
+    imageUrl: '/icons/flaticon/clover.png',
     svg: `<svg viewBox="0 0 100 100" class="symbol-svg symbol-clover">
       <defs>
         <radialGradient id="cloverGrad" cx="40%" cy="40%" r="65%">
@@ -116,6 +121,7 @@ export const SYMBOLS: SymbolData[] = [
     name: 'Grapes',
     payout: 100,
     weight: 5,
+    imageUrl: '/icons/flaticon/grapes.png',
     svg: `<svg viewBox="0 0 100 100" class="symbol-svg symbol-grapes">
       <defs>
         <radialGradient id="grapePurple" cx="35%" cy="35%" r="65%">
@@ -142,6 +148,7 @@ export const SYMBOLS: SymbolData[] = [
     name: 'Cherry',
     payout: 80,
     weight: 6,
+    imageUrl: '/icons/flaticon/cherry.png',
     svg: `<svg viewBox="0 0 100 100" class="symbol-svg symbol-cherry">
       <defs>
         <radialGradient id="cherryRed" cx="35%" cy="35%" r="65%">
@@ -169,6 +176,7 @@ export const SYMBOLS: SymbolData[] = [
     name: 'Orange',
     payout: 70,
     weight: 7,
+    imageUrl: '/icons/flaticon/orange.png',
     svg: `<svg viewBox="0 0 100 100" class="symbol-svg symbol-orange">
       <defs>
         <radialGradient id="orangeGrad" cx="35%" cy="35%" r="65%">
@@ -189,6 +197,7 @@ export const SYMBOLS: SymbolData[] = [
     name: 'Lemon',
     payout: 60,
     weight: 8,
+    imageUrl: '/icons/flaticon/lemon.png',
     svg: `<svg viewBox="0 0 100 100" class="symbol-svg symbol-lemon">
       <defs>
         <radialGradient id="lemonYellow" cx="40%" cy="35%" r="65%">
