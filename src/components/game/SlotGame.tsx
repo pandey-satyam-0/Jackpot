@@ -4,6 +4,7 @@ import { SYMBOLS, SymbolData, getRandomSymbol, evaluateSpin } from '../../servic
 import { slotAudio } from '../../services/audio';
 import { loadSavedPlayer, savePlayerLocally, clearPlayerStorage, getSavedUsername } from '../../services/storage';
 import { supabaseService } from '../../services/supabase';
+import { CasinoScene } from './CasinoScene';
 import { LiveWinTicker } from './LiveWinTicker';
 import { VIPPlayerBar } from './VIPPlayerBar';
 import { Cabinet } from './Cabinet';
@@ -16,13 +17,24 @@ import '../../styles/game.css';
 const SESSION_DURATION = 15 * 60; // 15 Minutes
 const IDLE_TIMEOUT_MS = 5 * 60 * 1000; // 5 Minutes
 
+// Helper to look up symbol by id
+const getSym = (id: string): SymbolData => {
+  return SYMBOLS.find(s => s.id === id) || SYMBOLS[0];
+};
+
 export const SlotGame: React.FC = () => {
   const [player, setPlayer] = useState<Player>(loadSavedPlayer);
-  const [reels, setReels] = useState<SymbolData[]>([
-    SYMBOLS[0], // Lucky 7
-    SYMBOLS[0],
-    SYMBOLS[0]
+
+  // 3 Reels x 3 Rows visible Grid matching the reference screenshot!
+  // Reel 0: Grapes, 7, Clover
+  // Reel 1: Cherry, 7, Lemon
+  // Reel 2: Orange, 7, Cherry
+  const [reelsGrid, setReelsGrid] = useState<[SymbolData, SymbolData, SymbolData][]>([
+    [getSym('grapes'), getSym('seven'), getSym('clover')],
+    [getSym('cherry'), getSym('seven'), getSym('lemon')],
+    [getSym('orange'), getSym('seven'), getSym('cherry')]
   ]);
+
   const [isSpinning, setIsSpinning] = useState<boolean>(false);
   const [lastWin, setLastWin] = useState<number>(0);
   const [isJackpotWin, setIsJackpotWin] = useState<boolean>(false);
@@ -75,16 +87,6 @@ export const SlotGame: React.FC = () => {
     };
   }, []);
 
-  // Check login on mount
-  useEffect(() => {
-    if (!player.name || !player.sessionCode) {
-      setAuthTab('login');
-      setAuthModalOpen(true);
-    } else {
-      showToast(`Welcome back, @${player.name}!`);
-    }
-  }, []);
-
   // Realtime Player Recharge Subscription from Admin Panel
   useEffect(() => {
     if (!player.name) return;
@@ -111,14 +113,13 @@ export const SlotGame: React.FC = () => {
 
     const timer = setInterval(() => {
       setSessionSeconds(prev => {
-        // Inactivity check
         if (Date.now() - lastActivityRef.current > IDLE_TIMEOUT_MS) {
-          handleSessionExpire('Session timed out due to 5 minutes of inactivity. Please re-login with your Auth Code.');
+          handleSessionExpire('Session timed out due to 5 minutes of inactivity.');
           return SESSION_DURATION;
         }
 
         if (prev <= 1) {
-          handleSessionExpire('Your 15-minute game session has completed. Please re-login with your Auth Code.');
+          handleSessionExpire('Your 15-minute game session has completed.');
           return SESSION_DURATION;
         }
 
@@ -132,7 +133,7 @@ export const SlotGame: React.FC = () => {
   const handleSessionExpire = (reason: string) => {
     setAutoSpin(false);
     slotAudio.playLeverPull();
-    showWinBanner('SESSION EXPIRED', 'ENTER AUTH CODE TO CONTINUE', 3500);
+    showWinBanner('SESSION EXPIRED', 'RE-ENTER AUTH CODE TO CONTINUE', 3500);
 
     setPlayer(prev => {
       const updated = { ...prev, sessionCode: '' };
@@ -170,6 +171,21 @@ export const SlotGame: React.FC = () => {
     setAuthModalOpen(true);
   };
 
+  // Instant +500 Refill Action
+  const handleRefill = () => {
+    touchActivity();
+    slotAudio.playSmallWin();
+    fxCanvasRef.current?.spawnCoins(20);
+    setPlayer(prev => {
+      const nextCredits = prev.credits + 500;
+      const updated = { ...prev, credits: nextCredits };
+      savePlayerLocally(updated);
+      supabaseService.syncPlayer(updated);
+      return updated;
+    });
+    showToast('+500 Credits added!');
+  };
+
   // Perform Spin
   const performSpin = useCallback(async () => {
     if (isSpinning) return;
@@ -178,7 +194,7 @@ export const SlotGame: React.FC = () => {
     // Check credits
     if (player.credits < player.bet) {
       setAutoSpin(false);
-      showWinBanner('OUT OF CREDITS!', 'ASK ADMIN TO RECHARGE ACCOUNT', 3000);
+      showWinBanner('OUT OF CREDITS!', 'CLICK +500 REFILL TO RELOAD', 3000);
       return;
     }
 
@@ -195,23 +211,37 @@ export const SlotGame: React.FC = () => {
     setIsJackpotWin(false);
     setLastWin(0);
 
-    // Reel Shuffling Visuals
+    // Reel Shuffling Visuals (all 3 reels roll)
     const shuffleInterval = setInterval(() => {
-      setReels([getRandomSymbol(), getRandomSymbol(), getRandomSymbol()]);
+      setReelsGrid([
+        [getRandomSymbol(), getRandomSymbol(), getRandomSymbol()],
+        [getRandomSymbol(), getRandomSymbol(), getRandomSymbol()],
+        [getRandomSymbol(), getRandomSymbol(), getRandomSymbol()]
+      ]);
     }, 85);
 
     // Stop reels after 1.1s
     setTimeout(async () => {
       clearInterval(shuffleInterval);
 
-      // Determine final outcome
-      const targetSymbols = [getRandomSymbol(), getRandomSymbol(), getRandomSymbol()];
-      setReels(targetSymbols);
+      // Determine final outcome for the center payline row
+      const center0 = getRandomSymbol();
+      const center1 = getRandomSymbol();
+      const center2 = getRandomSymbol();
+
+      const finalGrid: [SymbolData, SymbolData, SymbolData][] = [
+        [getRandomSymbol(), center0, getRandomSymbol()],
+        [getRandomSymbol(), center1, getRandomSymbol()],
+        [getRandomSymbol(), center2, getRandomSymbol()]
+      ];
+
+      setReelsGrid(finalGrid);
       setIsSpinning(false);
       slotAudio.playReelStop();
 
-      // Evaluate outcome
-      const { winAmount, isJackpot } = evaluateSpin(targetSymbols, player.bet);
+      // Evaluate center row
+      const centerSymbols = [center0, center1, center2];
+      const { winAmount, isJackpot } = evaluateSpin(centerSymbols, player.bet);
 
       if (winAmount > 0) {
         setLastWin(winAmount);
@@ -248,7 +278,7 @@ export const SlotGame: React.FC = () => {
         username: player.name || 'Guest',
         bet_amount: player.bet,
         win_amount: winAmount,
-        reel_symbols: targetSymbols.map(s => s.id),
+        reel_symbols: centerSymbols.map(s => s.id),
         is_jackpot: isJackpot
       });
 
@@ -276,11 +306,13 @@ export const SlotGame: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [performSpin]);
 
+  // The active center payline symbols
+  const centerRow = [reelsGrid[0][1], reelsGrid[1][1], reelsGrid[2][1]];
+
   return (
-    <div className="game-layout">
-      {/* Background Lighting & Particles */}
-      <div className="casino-bg"></div>
-      <div className="floor-glow"></div>
+    <div className="slot-game-root">
+      {/* 1. Realistic Casino Ballroom Background, Lighting, Dais, and Floating Coins */}
+      <CasinoScene />
       <FxCanvas ref={fxCanvasRef} />
 
       {/* Floating Win Banner */}
@@ -291,70 +323,77 @@ export const SlotGame: React.FC = () => {
 
       {/* Control Toast */}
       {toastMessage && (
-        <div className="control-toast" style={{ position: 'fixed', bottom: '80px', left: '50%', transform: 'translateX(-50%)', background: 'rgba(0,0,0,0.85)', color: '#ffd700', padding: '8px 18px', borderRadius: '20px', zIndex: 200, fontWeight: 700, border: '1px solid #d49a24' }}>
+        <div className="control-toast-pill">
           {toastMessage}
         </div>
       )}
 
-      {/* Realtime Live Wins Ticker */}
-      <LiveWinTicker />
+      {/* 2. Main Game Vertical Centered Stack */}
+      <main className="game-layout">
+        {/* Top Live Casino Notification Capsule */}
+        <LiveWinTicker />
 
-      {/* Player VIP Header Bar */}
-      <VIPPlayerBar
-        player={player}
-        sessionSecondsRemaining={sessionSeconds}
-        onOpenLeaderboard={() => setLeaderboardOpen(true)}
-        onLogout={handleLogout}
-      />
+        {/* VIP Player Header Bar */}
+        <VIPPlayerBar
+          player={player}
+          sessionSecondsRemaining={sessionSeconds}
+          onOpenLeaderboard={() => setLeaderboardOpen(true)}
+          onLogout={handleLogout}
+          onRefill={handleRefill}
+        />
 
-      {/* The Slot Machine Stage */}
-      <Cabinet
-        reels={reels}
-        isSpinning={isSpinning}
-        isWinning={isJackpotWin || lastWin > 0}
-        disabled={!player.name || !player.sessionCode}
-        onSpin={performSpin}
-      />
+        {/* Slot Machine Cabinet & SPIN Button */}
+        <Cabinet
+          reelsGrid={reelsGrid}
+          isSpinning={isSpinning}
+          isWinning={isJackpotWin || lastWin > 0}
+          disabled={false}
+          onSpin={performSpin}
+        />
 
-      {/* Outcome text readout */}
-      <output id="output-display">
-        Outcome: <span>{reels[0].name}</span> • <span>{reels[1].name}</span> • <span>{reels[2].name}</span>
-      </output>
+        {/* Outcome Capsule Badge directly below SPIN button */}
+        <div className="outcome-capsule-badge" id="output-display">
+          <span className="outcome-trophy-icon">🏆</span>
+          <span className="outcome-text">
+            Outcome: <strong className="outcome-strong">{centerRow[0].name} - {centerRow[1].name} - {centerRow[2].name}</strong>
+          </span>
+        </div>
 
-      {/* HUD & Player Controls */}
-      <HUD
-        credits={player.credits}
-        bet={player.bet}
-        win={lastWin}
-        autoSpin={autoSpin}
-        soundEnabled={soundEnabled}
-        disabled={isSpinning || !player.name || !player.sessionCode}
-        onBetChange={newBet => {
-          touchActivity();
-          setPlayer(p => {
-            const updated = { ...p, bet: newBet };
-            savePlayerLocally(updated);
-            return updated;
-          });
-        }}
-        onToggleAutoSpin={() => {
-          touchActivity();
-          slotAudio.playButtonClick();
-          const next = !autoSpin;
-          setAutoSpin(next);
-          if (next && !isSpinning) {
-            performSpin();
-          }
-        }}
-        onToggleSound={() => {
-          const next = !soundEnabled;
-          setSoundEnabled(next);
-          slotAudio.enabled = next;
-          if (next) slotAudio.playButtonClick();
-        }}
-      />
+        {/* HUD Dashboard & Player Controls */}
+        <HUD
+          credits={player.credits}
+          bet={player.bet}
+          win={lastWin}
+          autoSpin={autoSpin}
+          soundEnabled={soundEnabled}
+          disabled={isSpinning}
+          onBetChange={newBet => {
+            touchActivity();
+            setPlayer(p => {
+              const updated = { ...p, bet: newBet };
+              savePlayerLocally(updated);
+              return updated;
+            });
+          }}
+          onToggleAutoSpin={() => {
+            touchActivity();
+            slotAudio.playButtonClick();
+            const next = !autoSpin;
+            setAutoSpin(next);
+            if (next && !isSpinning) {
+              performSpin();
+            }
+          }}
+          onToggleSound={() => {
+            const next = !soundEnabled;
+            setSoundEnabled(next);
+            slotAudio.enabled = next;
+            if (next) slotAudio.playButtonClick();
+          }}
+        />
+      </main>
 
-      {/* Separated Login vs Registration Modal */}
+      {/* Login / Registration Modal */}
       <AuthModal
         isOpen={authModalOpen}
         initialTab={authTab}

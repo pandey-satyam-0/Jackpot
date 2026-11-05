@@ -14,26 +14,36 @@ export const SYMBOLS: SymbolData[] = [
     weight: 1, // Rare grand jackpot
     svg: `<svg viewBox="0 0 100 100" class="symbol-svg symbol-seven">
       <defs>
-        <linearGradient id="sevenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#ff4b4b"/>
-          <stop offset="35%" stop-color="#dc2626"/>
-          <stop offset="70%" stop-color="#991b1b"/>
-          <stop offset="100%" stop-color="#7f1d1d"/>
+        <linearGradient id="sevenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#ff4444"/>
+          <stop offset="35%" stop-color="#e61919"/>
+          <stop offset="70%" stop-color="#b30909"/>
+          <stop offset="100%" stop-color="#730202"/>
+        </linearGradient>
+        <linearGradient id="sevenGoldTrim" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff9bf"/>
+          <stop offset="30%" stop-color="#ffd700"/>
+          <stop offset="70%" stop-color="#d49a24"/>
+          <stop offset="100%" stop-color="#804e02"/>
+        </linearGradient>
+        <linearGradient id="sevenGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+          <stop offset="45%" stop-color="#ffffff" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
         </linearGradient>
         <filter id="sevenShadow" x="-20%" y="-20%" width="150%" height="150%">
-          <feDropShadow dx="2" dy="4" stdDeviation="2" flood-color="#000000" flood-opacity="0.6"/>
+          <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#000000" flood-opacity="0.6"/>
         </filter>
-        <linearGradient id="sevenBevel" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8"/>
-          <stop offset="50%" stop-color="#ffffff" stop-opacity="0"/>
-          <stop offset="100%" stop-color="#000000" stop-opacity="0.5"/>
-        </linearGradient>
       </defs>
-      <path d="M 22 20 L 78 20 C 82 20, 84 23, 82 27 L 48 84 C 46 87, 42 88, 38 88 L 30 88 C 26 88, 24 85, 26 81 L 58 29 L 22 29 C 18 29, 16 26, 17 22 Z" fill="#1e1e1e" filter="url(#sevenShadow)" />
-      <path d="M 24 22 L 76 22 C 78 22, 79 24, 78 26 L 46 82 C 45 84, 43 85, 40 85 L 32 85 C 30 85, 29 83, 30 81 L 60 27 L 24 27 Z" fill="#ffffff" />
-      <path d="M 26 24 L 74 24 L 44 80 L 34 80 L 62 26 L 26 26 Z" fill="url(#sevenGrad)" />
-      <path d="M 26 24 L 74 24 L 62 26 L 26 26 Z" fill="url(#sevenBevel)" opacity="0.6" />
-      <path d="M 52 42 L 58 32 L 68 32 L 48 64 L 43 64 Z" fill="#ffffff" opacity="0.4" />
+      <!-- Drop Shadow -->
+      <path d="M 16 12 L 84 12 C 88 12, 90 15, 88 20 L 52 86 C 50 89, 45 91, 41 91 L 28 91 C 24 91, 22 88, 24 84 L 59 28 L 16 28 C 12 28, 10 25, 11 20 Z" fill="#000000" opacity="0.4" transform="translate(1, 3)" />
+      <!-- Thick Gold Rim -->
+      <path d="M 16 12 L 84 12 C 88 12, 90 15, 88 20 L 52 86 C 50 89, 45 91, 41 91 L 28 91 C 24 91, 22 88, 24 84 L 59 28 L 16 28 C 12 28, 10 25, 11 20 Z" fill="url(#sevenGoldTrim)" stroke="#502c00" stroke-width="1.8" />
+      <!-- Red 3D Glossy Body -->
+      <path d="M 21 17 L 79 17 C 81 17, 82 19, 81 21 L 47 83 C 46 85, 43 86, 40 86 L 31 86 C 29 86, 28 84, 29 82 L 62 25 L 21 25 C 19 25, 18 23, 19 21 Z" fill="url(#sevenGrad)" />
+      <!-- Top Bar Specular Highlight -->
+      <path d="M 22 18 L 78 18 L 65 23 L 22 23 Z" fill="url(#sevenGloss)" />
+      <path d="M 52 44 L 58 32 L 69 32 L 48 68 L 43 68 Z" fill="#ffffff" opacity="0.35" />
     </svg>`
   },
   {

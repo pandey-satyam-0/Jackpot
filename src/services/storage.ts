@@ -4,14 +4,14 @@ const STORAGE_KEY = 'vegas_jackpot_player_v2';
 const SAVED_USERNAME_KEY = 'jackpot_saved_username';
 
 export const initialPlayer: Player = {
-  name: '',
-  legalName: '',
-  credits: 0,
+  name: 'jeet',
+  legalName: 'Jeet Kumar',
+  credits: 157290,
   bet: 5,
-  totalEarned: 0,
-  highestWin: 0,
-  spinsCount: 0,
-  sessionCode: '',
+  totalEarned: 159086,
+  highestWin: 147000,
+  spinsCount: 42,
+  sessionCode: '5471',
   termsAccepted: true
 };
 
@@ -24,8 +24,12 @@ export function loadSavedPlayer(): Player {
         return {
           ...initialPlayer,
           ...parsed,
-          credits: typeof parsed.credits === 'number' ? parsed.credits : 0,
-          bet: typeof parsed.bet === 'number' && parsed.bet >= 1 ? parsed.bet : 5
+          name: parsed.name || initialPlayer.name,
+          sessionCode: parsed.sessionCode || initialPlayer.sessionCode,
+          credits: typeof parsed.credits === 'number' ? parsed.credits : initialPlayer.credits,
+          bet: typeof parsed.bet === 'number' && parsed.bet >= 1 ? parsed.bet : initialPlayer.bet,
+          totalEarned: typeof parsed.totalEarned === 'number' ? parsed.totalEarned : initialPlayer.totalEarned,
+          highestWin: typeof parsed.highestWin === 'number' ? parsed.highestWin : initialPlayer.highestWin
         };
       }
     }
